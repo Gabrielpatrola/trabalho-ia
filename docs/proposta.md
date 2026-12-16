@@ -38,6 +38,6 @@ Antes do treino, pontos a até 1 km serão conectados em grupos, incluindo conex
 
 O F1 macro de validação orientará a escolha dos pesos, da taxa da rede de dois blocos e da CNN da aplicação. Após fixar as escolhas, o teste comparará A, a melhor entre B e C e a rede D. A análise incluirá acurácia, precisão, recall, F1 e suporte por classe, matrizes de confusão e exemplos de acertos e erros. **Desmatada** será a classe positiva.
 
-A entrega reunirá a aplicação em Streamlit, o manifesto das imagens, código, pesos, previsões e relatório técnico. Com uma única divisão espacial, as conclusões serão descritivas e restritas à amostra. Prever desmates futuros, delimitar polígonos e julgar a legalidade de intervenções ficam fora do escopo.
+A entrega reunirá a aplicação em Streamlit, o manifesto das imagens, código, pesos, previsões e artigo científico. Com uma única divisão espacial, as conclusões serão descritivas e restritas à amostra. Prever desmates futuros, delimitar polígonos e julgar a legalidade de intervenções ficam fora do escopo.
 
 [Referências e notas de leitura](referencias.md)

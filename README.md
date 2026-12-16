@@ -13,12 +13,10 @@ A CNN D acertou **209 de 238** recortes de teste (87,82%, F1 macro de 0,8781). *
 |---|---|
 | Proposta | [PDF](output/pdf/proposta.pdf) · [Texto](docs/proposta.md) |
 | Artigo SBC revisado | [PDF de oito páginas](output/pdf/artigo.pdf) · [LaTeX](artigo/main.tex) · [Bibliografia](artigo/referencias.bib) · [Revisão científica](docs/revisao_artigo.md) |
-| Aula de 15/12/2026 | [Slides em PDF](apresentacao/RSDD.pdf) · [PowerPoint editável](apresentacao/RSDD.pptx) · [Roteiro](apresentacao/roteiro.md) · [Versão simplificada](output/pdf/roteiro-simplificado.pdf) |
-| Demonstração | [Abrir no navegador](https://gabrielpatrola.github.io/trabalho-ia/) · [Guia de um minuto](docs/demo.md) · [Exemplo de falso positivo](figuras/app_caso_03.png) |
-| Ensaio | [Fala completa](apresentacao/fala.pdf) · [Guia de uma página](apresentacao/guia.pdf) · [Perguntas](docs/perguntas.md) |
-| Documentos anteriores | [Relatório técnico de quatro páginas](output/pdf/relatorio.pdf) · [Revisão crítica](docs/revisao_critica.md) · [Histórico da execução](PROGRESSO.md) |
+| Aula de 15/12/2026 | [Slides em PDF](apresentacao/RSDD.pdf) · [PowerPoint editável](apresentacao/RSDD.pptx) |
+| Demonstração | [Abrir no navegador](https://gabrielpatrola.github.io/trabalho-ia/) · [Exemplos de uso](docs/demo.md) · [Exemplo de falso positivo](figuras/app_caso_03.png) |
 
-O artigo de **Gabriel Augusto Queiroz de Almeida, Thiago Meirelles Ventura e Josiel Maimone de Figueiredo** tem seis figuras e três tabelas. O link da demonstração está na página 6. O relatório de 15/12/2026 (versão `bbf3513`) documenta a mesma execução antes da revisão do artigo. Para interpretar os resultados, use o artigo revisado. Os [slides da aula](apresentacao/README.md) mantêm dez slides de fala e um de referências, com a bibliografia daquele momento.
+O artigo de **Gabriel Augusto Queiroz de Almeida, Thiago Meirelles Ventura e Josiel Maimone de Figueiredo** tem seis figuras e três tabelas. O link da demonstração está na página 6. Os [slides da aula](apresentacao/README.md) incluem dez slides de conteúdo e um de referências.
 
 ## Onde encontrar os arquivos
 
@@ -29,7 +27,7 @@ O artigo de **Gabriel Augusto Queiroz de Almeida, Thiago Meirelles Ventura e Jos
 | [Modelos](modelos/README.md) | [Random Forest A](modelos/A.joblib) e pesos das CNNs [B](modelos/B.pt), [C](modelos/C.pt) e [D](modelos/D.pt) |
 | [Resultados](resultados/) e [figuras](figuras/) | Métricas, previsões, históricos, [seleção](resultados/selecao.json), [auditoria](resultados/auditoria.json), gráficos e capturas |
 | [Análises](analises/) e [scripts](scripts/) | Conferência independente, estudo das origens, validação do artigo e criação do pacote SBC |
-| [Documentação](docs/), [artigo](artigo/README.md), [PDFs](output/pdf/) e [apresentação](apresentacao/README.md) | Proposta, revisões, fontes dos documentos, modelo institucional e entregas finais |
+| [Documentação](docs/), [artigo](artigo/README.md), [PDFs](output/pdf/) e [apresentação](apresentacao/README.md) | Proposta, revisão do artigo, fontes dos documentos, modelo institucional e entregas finais |
 | [Aplicação web](pages/README.md) | Modelo HTML e scripts para gerar e verificar a versão offline |
 
 ## Instalação, dados e aplicação local
@@ -120,8 +118,8 @@ As três CNNs completaram 30 épocas. Só B atingiu o critério de parada, na ú
 Os PDFs e o PPTX prontos podem ser consultados diretamente. As dependências de sistema, fontes e ferramentas de autoria abaixo são adicionais ao `requirements.txt`. Para preservar os originais, rode os geradores que substituem arquivos em uma cópia de trabalho separada.
 
 - **[Artigo SBC](artigo/README.md)** — `bash artigo/compilar.sh` usa Bash e Tectonic com LaTeX e BibTeX. Os quatro fragmentos e nove PNGs acompanham os fontes. `python scripts/validar_artigo.py` requer Poppler. Com `--compilar`, também recompila uma cópia dos fontes e uma do ZIP em diretórios temporários. `python scripts/empacotar_artigo.py` cria o ZIP em `output/fontes/` para uma eventual Release. Se já existir, escolha outro arquivo com `--saida`.
-- **[Apresentação](apresentacao/README.md)** — a geração usa Node.js, Artifact Tool, Sharp, validadores de apresentação, LibreOffice, Poppler e Times New Roman. A conferência completa usa também [pypdf](apresentacao/requirements.txt). O [roteiro simplificado](apresentacao/roteiro_simplificado/gerar.py) regenera miniaturas dos slides com Poppler e usa ReportLab e Arial.
-- **[Proposta e relatório](documentos.py)** — `python documentos.py` usa ReportLab e Matplotlib. Para atualizar as capturas, `python capturas.py` requer Chrome ou Chromium do Playwright.
+- **[Apresentação](apresentacao/README.md)** — a geração usa Node.js, Artifact Tool, Sharp, validadores de apresentação, LibreOffice, Poppler e Times New Roman. A conferência completa usa também [pypdf](apresentacao/requirements.txt).
+- **[Proposta](documentos.py)** — `python documentos.py` usa ReportLab e Matplotlib. Para atualizar as capturas, `python capturas.py` requer Chrome ou Chromium do Playwright.
 - **[Demonstração offline](pages/README.md)** — depois da aquisição, `python pages/gerar.py` gera um HTML local com pesos e recortes. `python pages/testar.py` usa Chrome ou Chromium, instalável com `python -m playwright install chromium`. Esses comandos não publicam o site.
 
 ## Referências, créditos e condições de uso

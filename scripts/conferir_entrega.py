@@ -197,13 +197,14 @@ def validar():
             assert len([s for s in z.namelist() if re.fullmatch(f"ppt/{tipo}" + r"\d+\.xml", s)]) == 11
         for n in range(1, 11):
             notas = XML.fromstring(z.read(f"ppt/notesSlides/notesSlide{n}.xml"))
-            texto = " ".join(e.text or "" for e in notas.findall(".//{*}t"))
-            assert "Fala" in texto and "Fontes" in texto and len(texto) > 250
+            [corpo] = [sp for sp in notas.findall(".//{*}sp") if sp.find('.//{*}ph[@type="body"]') is not None]
+            textos = [e.text for e in corpo.findall(".//{*}t") if e.text]
+            assert textos[0] == "Fontes" and len(textos) >= 3 and "Fala" not in textos
         refs = XML.fromstring(z.read("ppt/slides/slide11.xml"))
         assert "Referências" in {e.text for e in refs.findall(".//{*}t")}
         notas = XML.fromstring(z.read("ppt/notesSlides/notesSlide11.xml"))
         assert not any(e.text in ("Fala", "Fontes") for e in notas.findall(".//{*}t"))
-    print("PPTX íntegro, 10 slides com fala e fontes e um de referências.")
+    print("PPTX íntegro, 10 slides com fontes e um de referências.")
 
 
 if __name__ == "__main__":

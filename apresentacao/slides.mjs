@@ -30,20 +30,6 @@ for(let i=0; i<3; ++i) {base.duplicate(); wide.duplicate();}
 const S=[null,...deck.slides.items];
 assert.equal(S.length,11);
 const nota=[], titulos=[];
-const dicas=[null,
-  'Apresente o produto e a pergunta que orientou a comparação.',
-  'Aponte para as duas imagens. A ideia de embaralhar os pixels serve só para explicar a diferença entre os modelos.',
-  'Mostre 26 de julho e 4 de setembro no ponto 14. A classe do ponto resume o começo e o fim da série.',
-  'Use a tabela para explicar as três etapas. O agrupamento mantém os vizinhos juntos.',
-  'Compare B com C para a taxa de aprendizado e B com D para o bloco extra.',
-  'Siga a curva azul até a penúltima época. Treinar muda os pesos. Validar ajuda a escolher quais guardar.',
-  'Leia os acertos da esquerda para a direita. Para explicar precisão e recall, mantenha os 105 acertos e troque o total.',
-  'Leia a matriz por linha. A linha mostra a referência e a coluna indica a previsão.',
-  'Abra antes o Caso 01 com a referência oculta. Revele a classe, passe ao Caso 03 e volte aos slides. Se faltar tempo, use a captura.',
-  'Mostre os dois pontos. Uma cena é a imagem maior da qual saíram os recortes. A mesma cena pode conter locais distantes.'
-];
-const sec = [0,30,60,90,75,105,120,90,90,75,75];
-const tempo = n => Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
 const semLinha={style:'solid',fill:'none',width:0};
 const porId = (k,id) => {
   const obj=S[k].shapes.items.find(q=>q.name.startsWith('Google Shape;'+id+';'));
@@ -99,17 +85,11 @@ async function figura(k,file,alt,box,pixel=false) {
     :await fs.readFile(file);
   S[k].images.add({blob,contentType:'image/png',alt,fit:'contain',position:box});
 }
-function anotar(k,cues,sources) {
-  const inicio=sec.slice(0,k).reduce((s,n)=>s+n,0);
-  const duracao=tempo(inicio)+' a '+tempo(inicio+sec[k])+' ('+tempo(sec[k])+')';
-  const par=makeSpeakerNotesParagraphs({cues:[duracao,...cues],sources});
-  for (const p of par) {
-    const t=p.runs[0];
-    if(t?.run==='Notes') t.run='Fala';
-    if(t?.run==='Sources') t.run='Fontes';
-  }
+function anotar(k,sources) {
+  const par=makeSpeakerNotesParagraphs({sources});
+  par[0].runs[0].run='Fontes';
   S[k].speakerNotes.text=par;
-  nota.push({k,titulo:titulos[k],duracao,dica:dicas[k],cues,sources});
+  nota.push({k,titulo:titulos[k],sources});
 }
 const csv=rel=>JSON.parse(execFileSync(RUNTIME_PYTHON,['-c',
   'import csv,json,sys; print(json.dumps(list(csv.DictReader(open(sys.argv[1],encoding="utf-8-sig")))))','../'+rel],
@@ -133,9 +113,7 @@ titulos[1]='CNNs e Random Forest na classificação de áreas desmatadas e conse
 escrever(1,titulos[1],ret(498,399,733,110),23,{nome:'Title',alvo:porId(1,142),negrito:true});
 escrever(1,'Gabriel Almeida',ret(498,518,710,40),20,{nome:'Aluno'});
 escrever(1,'Tópicos Avançados em Inteligência Artificial',ret(498,561,710,38),17,{nome:'Disciplina'});
-anotar(1,[
-  'Olá, sou Gabriel Almeida. Meu projeto usa imagens de satélite de Mato Grosso para classificar uma área como conservada ou desmatada. A pergunta foi se uma rede neural pequena conseguiria acertar mais do que um modelo que usa só a distribuição das cores.'
-],[RSDD,release]);
+anotar(1,[RSDD,release]);
 
 const audit=await json('resultados/auditoria.json');
 const revisao=await json('docs/auditoria_revisao.json');
@@ -158,11 +136,7 @@ for (let i=0;i<2;i++) {
 }
 escrever(2,'Rótulos de referência de dois recortes de treino de Mato Grosso em '+dataBR(dupla[0].date)+'.',
   ret(448,630,780,47),14.5,{nome:'Fonte'});
-anotar(2,[
-  'Estas imagens são do mesmo dia. Segundo o RSDD, a área da esquerda está conservada e a da direita está desmatada. Cada recorte tem só quatrocentos pixels.',
-  'Imagine que eu embaralhe os pixels. A quantidade de verde continua igual, mas uma faixa de vegetação pode desaparecer. O Random Forest que eu usei recebe um resumo das cores. Para ele, esse resumo continuaria igual. Já uma rede convolucional, ou CNN, consegue observar que cores aparecem lado a lado.',
-  'Para comparar os dois métodos, primeiro precisei definir qual imagem usar de cada lugar.'
-],[release,manifesto,'Primeiro ponto de treino de cada classe por ordem de identificador, exceto o exemplo temporal do slide seguinte. Amostras '+dupla.map(p=>p.sample_id).join(' e ')+'.']);
+anotar(2,[release,manifesto,'Primeiro ponto de treino de cada classe por ordem de identificador, exceto o exemplo temporal do slide seguinte. Amostras '+dupla.map(p=>p.sample_id).join(' e ')+'.']);
 
 const datas=imagens.filter(p=>p.PointId===serie.point_id).map(dataISO).sort();
 assert.equal(datas.at(-1),serie.date);
@@ -176,11 +150,7 @@ for(const [i,d] of datas.entries()) {
 }
 escrever(3,'No ponto '+serie.point_id+', a ordem alfabética indicaria 26/07. A data final é 04/09.',ret(448,506,770,60),18);
 escrever(3,'Os '+audit.classes_originais['0']+' pontos de classe 0 começam e terminam conservados.\nOs '+audit.classes_originais['2']+' de classe 2 começam conservados e terminam desmatados.',ret(448,569,775,95),17,{espaco:1.25});
-anotar(3,[
-  'O RSDD foi apresentado por Ventura e colaboradores. Ele reúne '+inteiro(audit.imagens)+' imagens do Sentinel-2, com quatro datas para cada um dos '+inteiro(audit.pontos)+' pontos de Mato Grosso.',
-  'A primeira dificuldade foi entender o rótulo. O código zero indica que a área começou e terminou conservada. O código dois indica que ela começou conservada e terminou desmatada. Se eu repetisse a resposta final nas quatro datas, ensinaria à rede que a primeira imagem já mostrava desmate.',
-  'Por isso, usei só a última imagem. Olhem o ponto '+serie.point_id+'. Como o dia vem antes do mês no nome, o arquivo de 26 de julho aparece depois do de 4 de setembro. Para evitar essa troca, o programa compara ano, mês e dia. Ficaram '+audit.classes_originais['0']+' imagens conservadas e '+audit.classes_originais['2']+' desmatadas.'
-],[RSDD,rotulos,release,manifesto,'docs/auditoria_revisao.json, comparação com a ordenação alfabética dos nomes dos PNGs.','Série de treino do ponto '+serie.point_id+' em imgs.csv e Snaps. A classe do ponto resume os extremos da série.']);
+anotar(3,[RSDD,rotulos,release,manifesto,'docs/auditoria_revisao.json, comparação com a ordenação alfabética dos nomes dos PNGs.','Série de treino do ponto '+serie.point_id+' em imgs.csv e Snaps. A classe do ponto resume os extremos da série.']);
 
 const partes=audit.particoes;
 const dmin=Math.min(...Object.values(audit.minimos_km));
@@ -192,11 +162,7 @@ tabela(4,[['Partição','Grupos','Conservada','Desmatada','Total'],
   448,298,[146,116,184,188,118],57,17);
 escrever(4,'Nenhum dos '+inteiro(audit.grupos)+' grupos aparece em duas partições. A menor distância entre partições foi de '+inteiro(Math.round(dmin*1000))+' metros.',
   ret(448,540,752,135),18,{espaco:1.5,alinhamento:'justify'});
-anotar(4,[
-  'Outra dificuldade foi separar os dados. Dois pontos vizinhos podem mostrar trechos quase iguais da mesma paisagem. Se um entra no treino e o outro no teste, a avaliação pode ficar fácil demais.',
-  'Usei um algoritmo chamado DBSCAN para manter juntos os pontos a até um quilômetro, inclusive quando um vizinho liga outros dois.',
-  'Os modelos aprenderam com '+inteiro(partes.treino.total)+' imagens. Com outras '+partes.validacao.total+', comparei as versões das redes e escolhi os pesos. As '+partes.teste.total+' restantes serviram para medir o resultado final. No fim da apresentação, vou mostrar um limite dessa separação.'
-],[manifesto,auditoria,'preparacao.py, funções separar e conferir. Distância mínima entre pontos de partições diferentes, arredondada para o metro mais próximo.']);
+anotar(4,[manifesto,auditoria,'preparacao.py, funções separar e conferir. Distância mínima entre pontos de partições diferentes, arredondada para o metro mais próximo.']);
 
 const cfg=await json('config.json'), exp=cfg.experimentos, cnn=cfg.cnn;
 const ids=Object.keys(exp), redes=ids.filter(id=>id!=='A');
@@ -211,11 +177,7 @@ tabela(5,[['Classificador','Configuração','Taxa de aprendizado'],
   448,290,[239,233,280],48,17,{esquerda:[1]});
 escrever(5,'Cada bloco aplica convolução '+cnn.kernel+' × '+cnn.kernel+', ReLU e max pooling. As redes partiram de pesos aleatórios, sem aumento de dados.',
   ret(448,544,752,125),18,{espaco:1.5,alinhamento:'justify'});
-anotar(5,[
-  'Na primeira linha, o modelo A é o Random Forest. Para cada canal, vermelho, verde e azul, contei a frequência de '+exp.A.bins+' faixas de intensidade e calculei a média e o desvio padrão. Isso dá '+atributos+' valores por imagem. Com esses dados e os rótulos, o modelo ajustou '+exp.A.arvores+' árvores de decisão e combinou as respostas delas.',
-  'Nas CNNs, dividi os valores dos pixels por '+cfg.preprocessamento.escala+' para que ficassem entre zero e um. Cada bloco examina regiões de três por três pixels. A ReLU zera os valores negativos e o max pooling guarda o maior valor de cada janela de dois por dois.',
-  'B e C têm dois blocos. Mudei a taxa de aprendizado, que controla o tamanho dos ajustes. Em D, mantive a taxa de B e acrescentei um bloco. Isso também aumentou o número de parâmetros.'
-],['config.json, redes.py e treino.py. As quatro configurações usam os mesmos recortes.', 'L. Breiman (2001). Random Forests. Machine Learning, 45, p. 5–32. https://doi.org/10.1023/A:1010933404324','PyTorch. https://docs.pytorch.org/docs/stable/nn.html','scikit-learn. https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html']);
+anotar(5,['config.json, redes.py e treino.py. As quatro configurações usam os mesmos recortes.', 'L. Breiman (2001). Random Forests. Machine Learning, 45, p. 5–32. https://doi.org/10.1023/A:1010933404324','PyTorch. https://docs.pytorch.org/docs/stable/nn.html','scikit-learn. https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.RandomForestClassifier.html']);
 
 const sel=await json('resultados/selecao.json');
 const valid=await json('resultados/metricas_validacao.json');
@@ -224,7 +186,7 @@ const main=sel.principal;
 const hist=Object.fromEntries(redes.map(id=>[id,csv('resultados/historico_'+id+'.csv')]));
 // A leitura oral interpreta os resultados concretos. Uma execução diferente exige revisá-la.
 assert(sel.dois_blocos==='B'&&main==='D'&&redes.every(id=>hist[id].length===cnn.epocas),
-  'A seleção ou o orçamento mudou. Revise a interpretação no roteiro.');
+  'A seleção ou o orçamento mudou. Revise a interpretação nos slides.');
 assert.equal(revisao.sha256_previsoes_teste,createHash('sha256').update(await fs.readFile('../resultados/teste.csv')).digest('hex'));
 assert.equal(revisao.sha256_selecao,createHash('sha256').update(await fs.readFile('../resultados/selecao.json')).digest('hex'));
 const fonteGrafico='resultados/historico_B.csv, historico_C.csv e historico_D.csv. F1 macro de validação por época, nas mesmas '+partes.validacao.total+' imagens.';
@@ -248,13 +210,7 @@ const curva=S[6].charts.add('line',{
     textStyle:estiloGrafico,majorGridlines:{style:'solid',fill:'#CFD6E4',width:1}}
 });
 applyPresentationChartFont(curva,{fontFamily:font});
-anotar(6,[
-  'Treinei as três redes do zero no PyTorch. No começo, os pesos recebem valores aleatórios. Durante o treino, a rede ajusta esses números para reconhecer padrões nas imagens.',
-  'Por exemplo, se a imagem está marcada como desmatada e a rede dá um escore alto para conservada, o erro é grande. A entropia cruzada mede esse erro. O programa calcula como o erro mudaria se cada peso variasse um pouco. Com essa informação, o otimizador Adam ajusta os pesos para tentar reduzir o erro.',
-  'Isso acontece em lotes de até '+cnn.lote+' imagens. Quando a rede passa pelas '+inteiro(partes.treino.total)+' imagens de treino, termina uma época. As três redes completaram '+cnn.epocas+' épocas.',
-  'Depois de cada época, conferi o desempenho nas '+partes.validacao.total+' imagens de validação, sem alterar os pesos. Para escolher os pesos, usei o F1 macro. Ele combina precisão e recall para cada classe e depois calcula a média entre as duas.',
-  'Aqui está uma dificuldade. Olhem o fim da curva azul. O melhor resultado foi '+decimal(val.D.f1_macro)+' na época '+val.D.melhor_epoca+'. Na última, caiu para '+decimal(hist.D.at(-1).f1_macro)+'. Como o programa salvava os pesos sempre que a validação melhorava, consegui usar a versão da época '+val.D.melhor_epoca+' no aplicativo.'
-],[resumo,fonteGrafico,'config.json, treino.py e avaliacao.py. O maior F1 macro de validação define os pesos. Dropout de 20% apenas no treino. A parada antecipada tinha paciência de cinco épocas. Em empate, vale a menor perda de validação e depois a primeira época.']);
+anotar(6,[resumo,fonteGrafico,'config.json, treino.py e avaliacao.py. O maior F1 macro de validação define os pesos. Dropout de 20% apenas no treino. A parada antecipada tinha paciência de cinco épocas. Em empate, vale a menor perda de validação e depois a primeira época.']);
 
 const resultados=(await json('resultados/avaliacao.json')).resultados;
 const teste=Object.fromEntries(resultados.map(v=>[v.modelo,v]));
@@ -274,11 +230,7 @@ escrever(7,'Precisão e recall referem-se à classe Desmatada. O teste inclui '+
 tabela(7,[['Modelo','Acertos','Acurácia','Precisão','Recall','F1 macro'],
   ...resultados.map(v=>[nomesTeste[v.modelo],String(corretas(v)),pct(v.acuracia,2),pct(v.precisao_1,2),pct(v.recall_1,2),decimal(v.f1_macro)])],
   70,249,[313,143,183,175,154,172],59,19,{destaque:3});
-anotar(7,[
-  'Entre as redes de dois blocos, B, com taxa de '+taxa('B')+', superou C, com '+taxa('C')+', na validação. Por isso, B avançou junto com a floresta e a rede D. Os três modelos receberam as mesmas '+nTeste+' imagens de teste.',
-  'O Random Forest acertou '+corretas(A)+', a rede B acertou '+corretas(B)+' e a D acertou '+corretas(D)+'. Isso dá '+pct(D.acuracia,2)+' de acurácia para a rede de três blocos, com '+diferenca+' acertos a mais que a floresta.',
-  'Para entender a precisão, das '+(D.vp+D.fp)+' vezes que a rede D indicou desmate, '+D.vp+' estavam corretas. Para o recall, a pergunta muda. Dos '+D.suporte_1+' desmates que o RSDD registra no teste, quantos a rede encontrou? Foram '+D.vp+'.'
-],[resumo,previsoes,'Diferença de acurácia em pontos percentuais calculada a partir dos acertos, antes do arredondamento. Precisão de Desmatada = VP/(VP + FP). Recall de Desmatada = VP/(VP + FN).']);
+anotar(7,[resumo,previsoes,'Diferença de acurácia em pontos percentuais calculada a partir dos acertos, antes do arredondamento. Precisão de Desmatada = VP/(VP + FP). Recall de Desmatada = VP/(VP + FN).']);
 
 const pred=csv('resultados/teste.csv').filter(p=>p.modelo===main).sort((a,b)=>Number(a.point_id)-Number(b.point_id));
 assert.equal(pred.length,nTeste);
@@ -304,12 +256,7 @@ for(const [i,p] of exemplos.entries()) {
   escrever(8,i<2?'Acerto\n'+legendas[i]:legendas[i].replace(' ','\n'),ret(x+151,y+65,141,68),16,
     {nome:'Resultado',cor:azul,negrito:true});
 }
-anotar(8,[
-  'A matriz mostra os dois tipos de erro. As linhas indicam a classe do RSDD e as colunas, a resposta da rede.',
-  'Na primeira linha, '+D.fp+' áreas conservadas receberam um alerta de desmate. São os falsos positivos. Na segunda, '+D.fn+' áreas desmatadas passaram despercebidas. São os falsos negativos.',
-  'Vejam os dois exemplos de baixo. No ponto '+exemplos[2].point_id+', há uma diagonal entre uma região escura e outra clara. No ponto '+exemplos[3].point_id+', aparece uma faixa verde. É possível que o entorno confunda a rede, mas só olhando essas imagens não dá para saber a causa do erro.',
-  'Vou abrir o primeiro desses erros no aplicativo.'
-],[previsoes,manifesto,release,'docs/auditoria_revisao.json, faixas dos identificadores por classe.','Exemplos nos quatro grupos de previsão, da esquerda para a direita, de cima para baixo. '+exemplos.map(p=>p.sample_id).join(', ')+'.']);
+anotar(8,[previsoes,manifesto,release,'docs/auditoria_revisao.json, faixas dos identificadores por classe.','Exemplos nos quatro grupos de previsão, da esquerda para a direita, de cima para baixo. '+exemplos.map(p=>p.sample_id).join(', ')+'.']);
 
 const captura='../figuras/app_caso_03.png';
 const imagem=await sharp(captura).metadata();
@@ -320,12 +267,7 @@ faixa(9,'Demonstração da aplicação',
 await figura(9,captura,'Aplicação Streamlit com o falso positivo do ponto '+exemplos[2].point_id,ret(44,168,823,516));
 escrever(9,'Caso 03',ret(899,181,300,59),24,{nome:'Panel heading',cor:azul,negrito:true});
 escrever(9,'O escore '+decimal(exemplos[2].score_1)+' não representa uma probabilidade calibrada de acerto.',ret(899,489,307,168),17,{espaco:1.5,alinhamento:'left'});
-anotar(9,[
-  'Este é o aplicativo. A imagem pequena é o que a rede recebe. A maior é só uma ampliação para a gente enxergar os pixels.',
-  'No caso um, a rede escolheu Conservada. Vou revelar a resposta do RSDD. As duas coincidem.',
-  'Agora, o caso três. A rede indicou Desmatada com escore de '+decimal(exemplos[2].score_1)+', mas a referência é Conservada. É o falso positivo que vimos no slide anterior. Esse número não é uma garantia de acerto.',
-  'No envio de arquivos, o leitor convertia imagens de dezesseis bits sem avisar. Agora o aplicativo confere o cabeçalho e só aceita oito bits por canal, como no treino.'
-],['Aplicação local em app.py e inferencia.py. Captura real em figuras/app_caso_03.png. Roteiro em docs/demo.md. Validação dos PNGs em docs/revisao_critica.md.',previsoes]);
+anotar(9,['Aplicação local em app.py e inferencia.py. Captura real em figuras/app_caso_03.png. Exemplos em docs/demo.md. Validação dos PNGs em tests/test_app.py.',previsoes]);
 
 // Para explicar o limite do raio, escolhemos o par treino/teste mais próximo
 // entre recortes que compartilham a mesma cena. A escolha não usa as previsões.
@@ -364,17 +306,13 @@ for(const [i,p] of parCena.entries()){
 escrever(10,'Em '+emComum+' dos '+nTeste+' recortes de teste, a cena já aparecia no treino. Falta avaliar a CNN em cenas inéditas.',ret(448,493,759,83),19,
   {espaco:1.2,alinhamento:'left',nome:'Alcance do teste'});
 escrever(10,'Ventura et al. (2023), WCAMA. Breiman (2001), Machine Learning.\nPanacho Ferreira et al. (2025), RITA.',ret(448,582,775,53),14,{nome:'Referências',espaco:1.05});
-anotar(10,[
-  'A CNN de três blocos acertou '+corretas(D)+' dos '+nTeste+' recortes. Até onde dá para levar esse resultado?',
-  'Estes dois pontos ajudam a entender o limite. Um entrou no treino e o outro no teste. A distância entre eles é de cerca de um quilômetro e cinquenta metros, acima do limite de um quilômetro. Eles ficaram em grupos diferentes. Só que os dois recortes vieram da mesma imagem maior do satélite. É isso que chamamos de cena.',
-  'Quando conferi a origem das imagens, vi que '+emComum+' dos '+nTeste+' recortes de teste vieram de cenas que também aparecem no treino. A rede D foi a que mais acertou nesta amostra. O próximo passo seria testar em cenas inteiramente novas, de outros períodos. Obrigado.'
-],[resumo,auditoria,manifesto,release,
+anotar(10,[resumo,auditoria,manifesto,release,
   'Exemplo escolhido após a avaliação. Par treino/teste de menor distância entre os que compartilham a cena. '+pt.sample_id+' e '+pu.sample_id+', Earth Explorer '+cena(pt)+', distância haversine de '+decimal(distancia,6)+' km. A seleção do par não usa os rótulos ou os escores.',
-  'As dificuldades de preparação, validação e upload estão descritas em docs/revisao_critica.md.',RSDD,WVC,
+  'Seleção das imagens e limites da avaliação em docs/revisao_artigo.md.',RSDD,WVC,
   'Programa do XIX WVC, sessão TS2 em 07/11/2024. https://www.wvc2024.ufv.br/program.html',
   'L. Breiman (2001). Random Forests. Machine Learning, 45, p. 5–32. https://doi.org/10.1023/A:1010933404324']);
 
-// Última página de consulta. Sem imagens, rodapé nem fala cronometrada.
+// Referências da apresentação.
 // Os quatro itens comuns são comparados por chave e destino. A aula inclui a leitura do WVC.
 execFileSync(RUNTIME_PYTHON,['conferir.py','--bibliografia'],{stdio:'inherit'});
 const bibliografia = Object.values(await json('apresentacao/referencias.json'));
@@ -425,26 +363,6 @@ await finalizePresentation({
   receiptPath:path.join(BUILD_DIR,'validacao-referencias.json')
 });
 
-// Mesmas notas na apresentação editável e no roteiro para ensaio.
-const total=sec.reduce((s,n)=>s+n,0);
-assert.equal(total,13*60+30);
-assert(total < 15*60);
-const roteiro=['# '+titulos[1], '', 'Gabriel Almeida, PPGCOMP, Universidade Federal de Mato Grosso',
-  '', '**Tempo previsto de 13 min 30 s** para a aula de 15/12/2026, incluindo a demonstração. O limite de 15 minutos deixa 1 min 30 s de margem. Os horários indicam o tempo acumulado. O slide 11 reúne as referências para consulta, sem tempo adicional de fala. A aula inclui Panacho Ferreira et al. (2025). O [artigo revisado](../artigo/README.md) discute dependência espacial com Karasiak et al. (2022).',
-  '', 'Consulte as [perguntas para ensaio](../docs/perguntas.md) e abra a [demonstração](../docs/demo.md) antes de iniciar. Se o relógio já marcar 12 minutos ao chegar ao slide 9, use a captura do Caso 03, explique o falso positivo em 20 segundos e passe ao fechamento.', ''];
-roteiro.push('## Controle de tempo', '', '| Slide | Início | Fim | Duração |', '|---|---:|---:|---:|');
-let relogio=0;
-for (const n of nota) {
-  roteiro.push('| '+n.k+'. '+n.titulo+' | '+tempo(relogio)+' | '+tempo(relogio+sec[n.k])+' | '+tempo(sec[n.k])+' |');
-  relogio+=sec[n.k];
-}
-roteiro.push('', 'Passe ao treinamento aos 6 minutos, mostre os resultados aos 8 e comece a demonstração aos 11. Explique as dificuldades quando aparecerem nos slides 3, 4 e 6. Guarde o último minuto para mostrar o limite do teste.', '');
-for(const n of nota) {
-  roteiro.push('## '+n.k+'. '+n.titulo,'','**'+n.duracao+'**','','*'+n.dica+'*','','### O que falar','',n.cues.join('\n\n'),'',
-    '### Fontes da fala','',...n.sources.map(t=>'- '+t),'');
-}
-roteiro.push('## 11. Referências', '', 'Exiba a lista ao concluir a fala. Não é necessário ler as entradas em voz alta.', '', ...bibliografia.map(([a,b,c,u])=>'- '+a+'*'+b+'*'+c+' ['+u+']('+u+')'), '');
-await fs.writeFile(path.join(plan,'roteiro.md'),roteiro.join('\n'));
 await fs.writeFile(path.join(BUILD_DIR,'notas.json'),JSON.stringify(nota,null,2));
 const draft=path.join(BUILD_DIR,'candidato.pptx');
 await (await PresentationFile.exportPptx(deck)).save(draft);

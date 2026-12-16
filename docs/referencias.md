@@ -40,7 +40,7 @@ N. Karasiak, J.-F. Dejoux, C. Monteil e D. Sheeren (2022). [Spatial dependence b
 
 ## Leitura do XIX WVC na aula de 15/12/2026
 
-A apresentação e o roteiro preservam a leitura da aula. A [revisão do artigo](revisao_artigo.md) explica a troca por Karasiak et al. na discussão de transferência para novas imagens.
+A apresentação preserva a leitura da aula. A [revisão do artigo](revisao_artigo.md) explica a troca por Karasiak et al. na discussão de transferência para novas imagens.
 
 Bianca Panacho Ferreira, Pedro Henrique Campos Moreira, Leandro Henrique Furtado Pinto Silva e João Fernando Mari (2025). [Evaluating Deep Learning Models for Effective Weed Classification in Agricultural Images](https://doi.org/10.22456/2175-2745.143490). *Revista de Informática Teórica e Aplicada*, v. 32, n. 1, p. 265–272. O trabalho consta na [sessão TS2 do XIX WVC, de 7 de novembro de 2024](https://wvc2024.ufv.br/program.html). A [revista](https://seer.ufrgs.br/index.php/rita/article/view/143490) publicou o artigo em 20 de fevereiro de 2025.
 

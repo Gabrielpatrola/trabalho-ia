@@ -1,4 +1,4 @@
-"""Valida o PPTX, o roteiro e o PDF. A checagem do gráfico também funciona isoladamente."""
+"""Valida o PPTX, suas fontes e o PDF. A checagem do gráfico também funciona isoladamente."""
 from __future__ import annotations
 
 import csv
@@ -102,26 +102,23 @@ def logos(arq, n):
     return sorted(figuras)
 
 
-def conferir_notas(doc, registro, texto, inicio):
-    blocos = doc.findall('.//{*}sp')
-    corpo = next(p for p in blocos if p.find('.//{*}ph[@type="body"]') is not None)
-    linhas = corpo.findall('.//{*}p')
-    itens = [registro['duracao'], *registro['cues']]
-    frases = ['Fala', *itens, '', '', 'Fontes', *registro['sources']]
-    assert len(linhas) == len(frases)
-    for p, frase in zip(linhas, frases):
-        assert ''.join(t.text or '' for t in p.findall('.//{*}t')) == frase
-        if frase in ['Fala', 'Fontes']:
-            assert p.find('.//{*}rPr[@b="1"]') is not None
-        elif frase:
-            assert p.find('.//{*}buChar') is not None
-            assert frase in texto
-    partes = re.findall(r'(\d+):([0-5]\d)', registro['duracao'])
-    comeco, fim, duracao = [60*int(m)+int(s) for m,s in partes]
-    assert comeco == inicio and fim - inicio == duracao > 0
-    if registro['k'] == 9:
-        assert duracao == 75
-    return fim
+def conferir_notas(doc, slide, pagina, numero, registro):
+    """Confere título e fontes diretamente no arquivo final e, na geração, com o original."""
+    [titulo] = [p for p in slide.findall('.//{*}sp')
+                if p.find('.//{*}cNvPr[@name="Title"]') is not None]
+    nome = ''.join(t.text or '' for t in titulo.findall('.//{*}t'))
+    assert nome and compacto(nome) in pagina, (numero, nome)
+    [corpo] = [p for p in doc.findall('.//{*}sp') if p.find('.//{*}ph[@type="body"]') is not None]
+    cabecalho, *itens = corpo.findall('.//{*}p')
+    assert ''.join(cabecalho.itertext()) == 'Fontes'
+    assert cabecalho.find('.//{*}rPr[@b="1"]') is not None
+    fontes = [''.join(t.text or '' for t in p.findall('.//{*}t')) for p in itens]
+    assert len(fontes) >= 2 and all(fontes)
+    assert all(p.find('.//{*}buChar') is not None for p in itens)
+    if registro is not None:
+        assert registro['k'] == numero
+        assert compacto(registro['titulo']) == compacto(nome)
+        assert registro['sources'] == fontes
 
 
 def conferir_tabela(n, slide, pagina, metricas):
@@ -183,7 +180,7 @@ def bibliografia():
     return list(aula.values())
 
 
-def conferir_referencias(arq, n, pagina, roteiro):
+def conferir_referencias(arq, n, pagina):
     itens = bibliografia()
     urls = {item[3] for item in itens}
     doc = xml.fromstring(arq.read(f'ppt/slides/slide{n}.xml'))
@@ -211,50 +208,24 @@ def conferir_referencias(arq, n, pagina, roteiro):
         assert conteudo(link) == links[clique.attrib[REL]] == url
         assert conteudo(entrada) == inicio + meio + fim
         assert compacto(conteudo(entrada) + url) in texto
-        assert f'{inicio}*{meio}*{fim} [{url}]({url})' in roteiro
     assert 'EuroSAT' not in conteudo(doc)
-
-
-def notas_do_roteiro(roteiro):
-    """Recupera as notas para validar o arquivo distribuído sem depender de .build."""
-    blocos = re.split(r'^## (\d+)\. (.+)$', roteiro, flags=re.M)
-    assert blocos[1::3] == [str(i) for i in range(1, 12)]
-    notas = []
-    for k, titulo, corpo in zip(blocos[1::3], blocos[2::3], blocos[3::3], strict=True):
-        if k == '11':
-            assert titulo == 'Referências'
-            continue
-        cabecalho, fala = corpo.split('### O que falar')
-        fala, fontes = fala.split('### Fontes da fala')
-        [duracao] = re.findall(r'^\*\*(.+)\*\*$', cabecalho, re.M)
-        notas.append(dict(k=int(k), titulo=titulo, duracao=duracao,
-                          cues=fala.strip().split('\n\n'),
-                          sources=[s.removeprefix('- ') for s in fontes.strip().splitlines()]))
-    return notas
 
 
 def conferir_apresentacao(pasta):
     from pypdf import PdfReader
 
     saida = pasta / 'final' if pasta else BASE
-    roteiro = (saida / 'roteiro.md').read_text(encoding='utf8')
-    notas = notas_do_roteiro(roteiro)
-    if pasta:
-        geradas = json.loads((pasta / 'notas.json').read_text(encoding='utf8'))
-        assert len(notas) == len(geradas)
-        for linha, registro in zip(notas, geradas):
-            assert all(registro[k] == v for k, v in linha.items())
+    notas = json.loads((pasta / 'notas.json').read_text(encoding='utf8')) if pasta else [None] * 10
     pdf = PdfReader(saida / 'RSDD.pdf')
     assert len(pdf.pages) == 11 and len(notas) == 10
     with (RESULTADOS/'metricas.csv').open(encoding='utf-8-sig') as f:
         metricas = list(csv.DictReader(f))
-    tempo = 0
     with ZipFile(BASE/'modelo.pptx') as modelo, ZipFile(saida/'RSDD.pptx') as ppt:
         assert ppt.testzip() is None
         assert len(xml.fromstring(ppt.read('ppt/presentation.xml')).findall('.//{*}sldId')) == 11
-        conferir_referencias(ppt, 11, pdf.pages[10], roteiro)
+        conferir_referencias(ppt, 11, pdf.pages[10])
         with ZipFile(saida/'Referencias.pptx') as unico:
-            conferir_referencias(unico, 1, pdf.pages[10], roteiro)
+            conferir_referencias(unico, 1, pdf.pages[10])
         assert logos(modelo, 1) == logos(ppt, 1)
         # O encerramento mantém os logotipos da lâmina original e acrescenta
         # dois recortes do RSDD. Confira identidade, ordem e pixels de ambos.
@@ -278,8 +249,6 @@ def conferir_apresentacao(pasta):
             slide = xml.fromstring(ppt.read(f'ppt/slides/slide{n}.xml'))
             tela = compacto(''.join(t.text or '' for t in slide.findall('.//{*}t')))
             pagina = compacto(pdf.pages[n-1].extract_text())
-            assert compacto(registro['titulo']) in tela and compacto(registro['titulo']) in pagina, n
-            assert registro['k'] == n
             assert r'\n' not in tela, n
             for pista in ('Alterações Permitidas','Modelo de Apresentação','Exemplo:','Lembre-se','EuroSAT'):
                 assert compacto(pista) not in tela
@@ -288,11 +257,10 @@ def conferir_apresentacao(pasta):
                 for termo in termos:
                     assert compacto(termo) in pagina and compacto(termo) in tela, termo
             notas_slide = xml.fromstring(ppt.read(f'ppt/notesSlides/notesSlide{n}.xml'))
-            tempo = conferir_notas(notas_slide, registro, roteiro, tempo)
+            conferir_notas(notas_slide, slide, pagina, n, registro)
             if 4 <= n <= 8:
                 conferir_tabela(n, slide, pagina, metricas)
-    assert tempo == 13*60+30 and tempo < 15*60
-    print('10 slides com fala e um de referências, 13 min 30 s previstos. Logotipos, captura, tabelas e gráfico conferidos.')
+    print('11 slides conferidos, incluindo fontes, referências, logotipos, captura, tabelas e gráfico.')
 
 
 if __name__ == '__main__':

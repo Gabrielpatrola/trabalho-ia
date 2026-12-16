@@ -4,7 +4,7 @@
 
 **Parecer.** A comparação sustenta uma vantagem observada das duas CNNs testadas sobre o Random Forest com estatísticas de cor nos mesmos 238 recortes. Não sustenta superioridade geral nem desempenho em novas imagens de origem. Os valores das métricas publicadas conferem. O erro factual encontrado no treinamento diz respeito ao momento em que a rede B atingiu o critério de parada.
 
-**Versão examinada.** Antes da edição, foram lidos o [LaTeX](../artigo/main.tex) completo, seus quatro fragmentos, a [bibliografia](../artigo/referencias.bib) e o PDF de oito páginas. As versões anteriores desses arquivos e das figuras estão preservadas no commit `73ff8822e6ab864c422beb23e7c1f252d66ecff0`. Os três autores e a afiliação à UFMT já constavam da versão identificada como fornecida no [registro local](../PROGRESSO.md). Não foram incluídos nomes ou contatos.
+**Versão examinada.** Antes da edição, foram lidos o [LaTeX](../artigo/main.tex) completo, seus quatro fragmentos, a [bibliografia](../artigo/referencias.bib) e o PDF de oito páginas. As versões anteriores desses arquivos e das figuras estão preservadas no commit `73ff8822e6ab864c422beb23e7c1f252d66ecff0`. A revisão preservou os três autores e a afiliação à UFMT que já constavam da versão anterior.
 
 ## Diagnóstico e correções
 

@@ -23,5 +23,5 @@ cp slides.mjs "$BUILD_DIR/"
 soffice --headless --convert-to pdf --outdir "$BUILD_DIR/final" "$BUILD_DIR/final/RSDD.pptx"
 "$RUNTIME_PYTHON" conferir.py "$BUILD_DIR"
 pdftoppm -png -scale-to 1280 "$BUILD_DIR/final/RSDD.pdf" "$BUILD_DIR/pagina"
-cp "$BUILD_DIR/final/"{RSDD.pptx,RSDD.pdf,Referencias.pptx,roteiro.md} .
+cp "$BUILD_DIR/final/"{RSDD.pptx,RSDD.pdf,Referencias.pptx} .
 printf 'Imagens para conferência em %s\n' "$BUILD_DIR"
