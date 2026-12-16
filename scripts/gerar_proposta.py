@@ -1,6 +1,8 @@
 """Gera o PDF da proposta do projeto RSDD."""
 import os
-from comum import RAIZ
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parents[1]
 os.environ.setdefault("MPLCONFIGDIR",str(RAIZ/"tmp"/"matplotlib"))
 import matplotlib
 from reportlab.lib.pagesizes import A4

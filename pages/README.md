@@ -1,28 +1,28 @@
 # Demonstração no navegador
 
-[Abrir a demonstração](https://gabrielpatrola.github.io/trabalho-ia/) · [HTML do site](../index.html) · [Aplicação em Streamlit](../app.py)
+[Abrir a aplicação](https://gabrielpatrola.github.io/trabalho-ia/) · [Ver exemplos](../docs/demo.md)
 
-A versão web executa a CNN D, época 29, em JavaScript. O navegador calcula convoluções, ReLU, max pooling, média global, camada linear e softmax. O modelo recebe apenas os pixels RGB. O processamento de um PNG enviado acontece no dispositivo do visitante.
+O navegador executa a CNN de três blocos com os [pesos da época 29](../modelos/D.pt). A implementação em JavaScript calcula a previsão a partir dos pixels RGB. Um PNG enviado pelo visitante fica no dispositivo.
 
-## Gerar para uso local
+Há dois arquivos com funções diferentes.
 
-Na raiz do projeto, ative o [ambiente Python](../README.md) e execute os comandos abaixo. O primeiro recupera os dados, e o segundo gera ou substitui `pages/index.html`. Abra esse arquivo em um navegador para usar a aplicação offline.
+- [`index.html` na raiz](../index.html) é a versão publicada no GitHub Pages. Também funciona offline.
+- `pages/index.html` é a cópia que o [gerador](gerar.py) cria para testes. O Git ignora esse arquivo. Gerá-lo não altera o site.
+
+## Gerar e testar uma cópia
+
+Na raiz do repositório, com o [ambiente Python](../README.md#como-experimentar) ativo, execute os comandos abaixo. O teste precisa de Chrome instalado ou de Chromium, disponível com `python -m playwright install chromium`.
 
 ```bash
 python aquisicao.py
 python pages/gerar.py
+python pages/testar.py
 ```
 
-O [gerador](gerar.py) combina o [modelo HTML](pagina.html.in), os [pesos](../modelos/D.pt), os pixels dos 238 recortes de teste, seus IDs, datas e rótulos. A exportação não contém coordenadas nem uma tabela de previsões. O CSV serve para ordenar os exemplos. Os comandos acima mantêm intacto o arquivo da raiz que atende ao GitHub Pages.
+O gerador combina o [modelo HTML](pagina.html.in) com os pesos da CNN e os 238 recortes de teste. Para cada recorte, inclui o identificador, a data e a classe de referência. O [CSV de previsões](../resultados/teste.csv) define a ordem dos quatro primeiros casos. Os escores são calculados no navegador.
 
-## Conferir o HTML gerado
+O [teste](testar.py) compara cada decisão com a previsão em Python e exige diferença absoluta inferior a 0,00001 nos escores. Também verifica o envio de PNG, a navegação, a tela móvel e a ausência de requisições externas. As capturas ficam em `tmp/pages/`.
 
-Use Chrome instalado ou instale o Chromium correspondente à versão do Playwright com `python -m playwright install chromium`. Depois execute `python pages/testar.py`. A conferência compara as 238 decisões com [teste.csv](../resultados/teste.csv), exige erro absoluto de escore inferior a 0,00001 e verifica envio de imagens, navegação, tela móvel e ausência de requisições externas durante o uso. As capturas de teste ficam em `tmp/pages/`.
+## Distribuição
 
-## Créditos e distribuição
-
-O HTML contém parte da base. A [versão 1.0](https://github.com/demusis/srdesmatamentos/releases/tag/1.0) não explicita uma licença própria para o arquivo de imagens. A [licença MIT](https://github.com/demusis/srdesmatamentos/blob/1.0/LICENSE) do software de origem não foi estendida aqui aos pixels, rótulos ou pesos. A demonstração já publicada em `master` permanece em [index.html](../index.html) na raiz. A nova exportação de trabalho em `pages/index.html` fica fora do Git. Confirme as condições com os responsáveis antes de redistribuir esse conteúdo, inclusive em uma Release.
-
-Dados de [Ventura et al. (2023)](https://doi.org/10.5753/wcama.2023.230675). **Contains modified Copernicus Sentinel data 2017**. [Condições do Copernicus](https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice). Modelo, treinamento e implementação da demonstração pelo projeto de Gabriel Almeida (UFMT).
-
-A [edição publicada originalmente](https://github.com/gabrielpatrola/trabalho-ia/commit/f4834b6bf893a461c17a8ef9e2606015d080f4fc) é anterior ao aviso de créditos ampliado no modelo local. A versão pública permanece no endereço acima.
+O HTML inclui parte da base de [Ventura et al. (2023)](https://doi.org/10.5753/wcama.2023.230675). Contains modified Copernicus Sentinel data 2017. Consulte as [condições de uso](../docs/referencias.md) antes de redistribuí-lo. O modelo local contém um aviso de créditos mais detalhado que a [edição publicada](https://github.com/Gabrielpatrola/trabalho-ia/commit/f4834b6bf893a461c17a8ef9e2606015d080f4fc).

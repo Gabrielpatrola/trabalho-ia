@@ -12,7 +12,7 @@ from urllib.request import urlopen
 
 from playwright.sync_api import expect, sync_playwright
 
-RAIZ = Path(__file__).resolve().parent
+RAIZ = Path(__file__).resolve().parents[1]
 
 
 def capturar(url):

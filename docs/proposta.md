@@ -40,4 +40,4 @@ O F1 macro de validação orientará a escolha dos pesos, da taxa da rede de doi
 
 A entrega reunirá a aplicação em Streamlit, o manifesto das imagens, código, pesos, previsões e artigo científico. Com uma única divisão espacial, as conclusões serão descritivas e restritas à amostra. Prever desmates futuros, delimitar polígonos e julgar a legalidade de intervenções ficam fora do escopo.
 
-[Referências e notas de leitura](referencias.md)
+[Referências e condições de uso](referencias.md)

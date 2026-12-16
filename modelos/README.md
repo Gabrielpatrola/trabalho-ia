@@ -1,33 +1,34 @@
-# Ficha do modelo de aplicação
+# Modelos treinados
 
-**CNNs e Random Forest na classificação de áreas desmatadas e conservadas em recortes Sentinel-2**
+O arquivo usado pela [aplicação](../app.py) é **[D.pt](D.pt)**. Os outros três permitem conferir a comparação descrita no [artigo](../output/pdf/artigo.pdf).
 
-**D · CNN de três blocos**, taxa de aprendizado 0,001. [Pesos em PyTorch](D.pt) · [Configuração](../config.json) · [Seleção congelada](../resultados/selecao.json) · [Avaliação](../resultados/avaliacao.json)
+| Arquivo | Modelo | Onde foi avaliado |
+|---|---|---|
+| [A.joblib](A.joblib) | Random Forest com 200 árvores | Validação e teste |
+| [B.pt](B.pt) | CNN de dois blocos, taxa de aprendizado 0,001 | Validação e teste |
+| [C.pt](C.pt) | CNN de dois blocos, taxa de aprendizado 0,0003 | Validação |
+| [D.pt](D.pt) | CNN de três blocos, taxa de aprendizado 0,001 | Validação e teste |
 
-| Item | Especificação |
-|---|---|
-| Tarefa | Classificação binária do estado no último recorte disponível de um ponto do RSDD |
-| Entrada | Um PNG RGB de 20 × 20 pixels e 8 bits por canal. Tensor em ordem canal, altura e largura, com pixels divididos por 255 |
-| Saída | Dois logits convertidos em escores softmax. Argmax na ordem 0 Conservada e 1 Desmatada. A classe positiva é 1 |
-| Arquitetura | Três blocos de convolução 3 × 3 com padding 1, ReLU e max pooling 2 × 2. Canais 16, 32 e 64. Média adaptativa global, dropout de 0,2 e camada linear de duas saídas |
-| Ajuste | 23.714 parâmetros, Adam, entropia cruzada, lote 64, semente 42, sem aumento. Treino em MPS e inferência em CPU |
-| Dados | [RSDD 1.0](../dados/README.md). 1.119 imagens para treino, 243 para validação, 238 para teste. Partições por componentes espaciais de 1 km |
-| Seleção | F1 macro de validação 0,8971 na época 29 de 30. Paciência de cinco épocas, menor perda e depois época mais antiga no desempate |
-| Integridade | SHA-256 dos pesos `0b40fd6df3308714ea5c90127607dfa5ae06659460a9f890a8ef74db826f5ca8` |
+## Por que há dois formatos?
 
-## Teste final
+O scikit-learn representa a floresta como um conjunto de árvores. O arquivo `.joblib` guarda esse objeto já ajustado. A floresta recebe 54 valores calculados a partir do recorte, com 16 frequências, uma média e um desvio padrão para cada canal RGB.
 
-Acurácia de 87,82% e F1 macro de 0,8781 em 238 imagens. Para Desmatada, a precisão foi 87,50% e o recall foi 88,24%.
+Os arquivos `.pt` do PyTorch guardam os pesos, a configuração e a época escolhida de cada rede. O [código de inferência](../inferencia.py) reconstrói a [arquitetura](../redes.py), carrega os pesos em CPU e coloca a rede em modo de avaliação.
 
-| Referência | Previsão Conservada | Previsão Desmatada |
-|---|---:|---:|
-| Conservada | 104 | 15 |
-| Desmatada | 14 | 105 |
+## Testar uma CNN
 
-O [histórico](../resultados/historico_D.csv) contém a evolução por época. As [previsões](../resultados/teste.csv) permitem recalcular os indicadores. A comparação inclui [Random Forest](A.joblib) e [CNN B](B.pt) no teste. A [CNN C](C.pt) foi avaliada apenas na validação. O arquivo joblib deve ser carregado somente se tiver origem confiável e integridade conferida.
+Depois da [instalação e aquisição dos dados](../README.md#como-experimentar), execute na raiz do projeto.
 
-**Uso previsto.** Demonstração acadêmica com recortes compatíveis. As pontuações não foram calibradas. Paletas, sensores, escalas, períodos e prevalências diferentes podem alterar o comportamento. A avaliação em uma única partição de 2017 não autoriza inferir desmates futuros, situação legal ou limites geográficos.
+```bash
+python inferencia.py dados/brutos/Snaps/00040-04-09-2017.png
+```
 
-## Alcance da divisão
+O resultado esperado com D é **Desmatada**, com escore próximo de 0,9086. Para usar outra rede, acrescente `--modelo B` ou `--modelo C`. A [avaliação publicada](../resultados/) excluiu C do teste porque B teve melhor F1 macro na validação.
 
-A [auditoria das cenas](../docs/auditoria_revisao.json) mostra que 229 dos 238 recortes de teste compartilham o ID de cena com o treino. O raio de 1 km separa pontos próximos. Não há uma avaliação em cenas totalmente distintas. Os IDs dos pontos têm faixas disjuntas por classe e ficaram fora dos atributos.
+## Como D classifica o recorte
+
+A entrada é uma imagem RGB de 20 × 20 pixels, com 8 bits por canal. O código divide os valores por 255. Cada bloco aplica uma convolução 3 × 3, ReLU e max pooling 2 × 2. Os três blocos produzem 16, 32 e 64 canais. A média espacial de cada canal alimenta uma camada linear com duas saídas. A maior delas determina a classe, na ordem Conservada (0) e Desmatada (1).
+
+O treino usou 23.714 parâmetros, Adam, entropia cruzada, lotes de até 64 imagens, semente 42 e dropout de 20%. A [configuração](../config.json) detalha os quatro modelos. O [histórico de D](../resultados/historico_D.csv) mostra que a época 29 teve o melhor F1 macro de validação.
+
+O [registro de seleção](../resultados/selecao.json) contém os hashes SHA-256 dos quatro arquivos. O comando `python pipeline.py --rapido` verifica esses hashes e testa uma inferência. Carregue apenas arquivos joblib de origem confiável.
