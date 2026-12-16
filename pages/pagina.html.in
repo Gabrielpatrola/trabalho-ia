@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#124d3f">
+<meta name="description" content="Classificação de recortes de satélite de Mato Grosso com uma rede convolucional treinada no RSDD. Demonstração acadêmica da UFMT.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>RSDD | Classificação de áreas em Mato Grosso</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23144f3d'/%3E%3Cpath d='M5 11L16 5L27 11L16 17Z M5 16L16 22L27 16 M5 21L16 27L27 21' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--ink:#122e28;--green:#116550;--muted:#49665e;--line:#d7e2dd;--terra:#a64824;--paper:#f8faf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+button,select,input{font:inherit;color:inherit}
+button,select,.toggle,label[for=png]{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;border:0}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible,.toggle:has(input:focus-visible),label[for=png]:has(+input:focus-visible){outline:3px solid #398bff;outline-offset:3px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.wrap{max-width:1096px;margin:auto;padding:0 32px}
+header{border-bottom:1px solid var(--line);background:white}
+header .wrap,footer,.linha,.title-row,.controls,.segment,.nav,.toggle,.brand,.legenda,.acao{display:flex;align-items:center}
+header .wrap{height:70px;justify-content:space-between}
+.brand{gap:12px}
+.brand svg{color:var(--green);width:33px;height:33px;stroke-width:2.2}
+.brand strong{font-size:22px;font-weight:760;letter-spacing:-.8px}
+.brand span{border-left:1px solid var(--line);padding-left:15px;color:var(--muted);font-size:14px}
+#sobre{font-size:14px;color:var(--green);font-weight:600;padding:10px 0}
+#sobre:hover,a:hover{text-decoration:underline}
+main{padding-top:clamp(26px,5vh,54px)}
+h1{font-size:clamp(30px,4.5vw,47px);font-weight:690;letter-spacing:-.045em;line-height:1.12;margin:0}
+.intro{color:var(--muted);margin:11px 0 26px;font-size:17px}
+.controls{justify-content:space-between;flex-wrap:wrap;gap:15px;margin-bottom:18px}
+.segment{gap:2px;padding:4px;background:#e7ede9;border-radius:11px}
+.segment button{min-height:37px;padding:7px 15px;border-radius:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.segment button[aria-pressed=true]{background:#fff;color:var(--green);box-shadow:0 1px 4px #0c3b271c}
+.nav{gap:7px}
+.nav select,.seta,.file{height:45px;border-radius:9px;border:1px solid #cbdad3;background:white;font-size:14px;font-weight:550}
+.nav select{padding:0 34px 0 13px;min-width:295px;appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' stroke='%23173731' stroke-width='2' fill='none'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center}
+.seta{width:42px;flex-shrink:0}
+.seta:not(:disabled):hover,.file:hover{border-color:#599484;background:#ecf5ee}
+.toggle{gap:10px;font-weight:550;font-size:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.track{display:block;border-radius:14px;width:40px;height:24px;padding:3px;background:#899e94}
+.track:before{content:"";display:block;width:18px;height:18px;background:#fff;border-radius:100%;box-shadow:0 1px 3px #23342933}
+.toggle input:checked+.track{background:var(--green)}
+.toggle input:checked+.track:before{transform:translateX(16px)}
+.painel{display:grid;grid-template-columns:44% 56%;border-radius:20px;border:1px solid var(--line);overflow:hidden;background:white;box-shadow:0 3px 9px #14302805}
+figure{margin:0;background:#e9efe9;padding:29px 14px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+canvas{image-rendering:pixelated;display:block}
+#zoom{width:min(100%,320px);height:auto;aspect-ratio:1;box-shadow:0 1px 3px #23352926}
+.legenda{font-size:13px;gap:9px;margin-top:16px;color:#395449}
+.legenda span{height:14px;width:1px;background:#b1c2b8;margin:0 3px}
+.resultado{align-self:center;padding:30px 9%}
+.label{color:var(--muted);font-size:13px;font-weight:650;letter-spacing:.035em}
+h2{font-size:clamp(34px,4vw,44px);font-weight:680;line-height:1.1;letter-spacing:-.04em;margin:6px 0 24px;color:var(--green)}
+.linha{justify-content:space-between;gap:10px;margin-top:16px}
+.linha b{font-variant-numeric:tabular-nums}
+.barra{height:10px;border-radius:4px;overflow:hidden;background:#ebefec;margin-top:6px}
+.barra div{height:100%;background:var(--green)}
+#b1{background:var(--terra)}
+.nota{font-size:14px;color:var(--muted);line-height:1.45;margin:18px 0}
+#status{background:#f1f5f2;color:#3c554c;border-radius:9px;padding:14px 16px;font-size:15px;min-height:48px}
+#status.acerto{background:#e2f3eb;color:#0c5740}
+#status.erro{background:#fbece3;color:#903718}
+#contexto{color:var(--muted);font-size:14px;margin:16px 0 24px;max-width:900px}
+footer{gap:12px;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--line);padding:18px 0 24px;color:var(--muted);font-size:13px}
+a{color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.acao{gap:14px;flex-wrap:wrap;margin:0 0 18px}
+.file{display:inline-flex;gap:9px;align-items:center;justify-content:center;padding:0 18px;color:var(--green)}
+#arquivo{font-size:14px;overflow-wrap:anywhere;color:var(--muted)}
+#aviso{color:#963c1b}
+dialog{color:var(--ink);padding:28px 30px;border:1px solid var(--line);border-radius:16px;max-width:min(580px,94vw);max-height:88dvh}
+dialog::backdrop{background:#0f2c2588}
+dialog h2{font-size:26px;margin:0}
+dialog p,dialog li{font-size:15px;line-height:1.56}
+.title-row{justify-content:space-between;gap:14px}
+.title-row button{padding:10px}
+dialog ul{padding-left:21px}
+@media(max-width:980px){.controls{justify-content:flex-start}.toggle{margin-left:auto}.wrap{padding:0 22px}}
+@media(max-width:830px){.segment{width:100%}.segment button{flex:1}.nav{flex:1}.nav select{min-width:0;flex:1;width:0}.resultado{padding:27px}.legenda{font-size:12px}.brand span{display:none}}
+@media(max-width:670px){header .wrap{height:59px}.wrap{padding:0 16px}.intro{font-size:15px;margin-bottom:18px}.controls{gap:12px;margin-bottom:14px}.segment button{padding:6px 7px;gap:6px}.segment button,.nav select{font-size:13px}.nav{min-width:100%}.nav select{padding-left:8px;padding-right:24px;background-position:right 4px center}.seta{width:33px}.toggle{margin:0}.painel{grid-template-columns:1fr;border-radius:15px}figure{padding:18px}#zoom{width:min(100%,240px)}.legenda{margin-top:12px}.resultado{padding:22px}h2{margin:5px 0 18px}.linha{margin-top:13px}.nota{font-size:13px;margin:14px 0}footer{flex-direction:column;align-items:flex-start}dialog{padding:20px}.brand{gap:7px}.brand strong{font-size:19px}#sobre{font-size:13px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m2 10 14-7 14 7-14 7zM2 16l14 7 14-7M2 22l14 7 14-7"/></svg><strong>RSDD</strong><span>Sentinel-2 &nbsp; / &nbsp; Mato Grosso</span></div>
+<button id="sobre"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>Sobre o projeto</button>
+</div></header>
+<div class="wrap"><main>
+<h1>Área conservada ou desmatada?</h1>
+<p class="intro">A CNN classifica recortes RGB de 20 × 20 pixels do Sentinel-2 em Mato Grosso.</p>
+<div class="controls">
+<div class="segment" role="group" aria-label="Origem do recorte">
+<button id="teste" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 16 5-5 3 3 4-4 6 6"/><circle cx="8" cy="8" r="1"/></svg>Teste</button>
+<button id="enviar" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Enviar PNG</button>
+</div>
+<div class="nav" id="navegacao">
+<button class="seta" id="anterior" aria-label="Caso anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+<select id="caso" aria-label="Exemplo do teste"></select>
+<button class="seta" id="seguinte" aria-label="Próximo caso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+</div>
+<label class="toggle" id="alternar"><input class="sr" type="checkbox" id="revelar"><span class="track"></span>Revelar referência</label>
+</div>
+<div class="acao" id="envio" hidden>
+<label class="file" for="png"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg>Escolher PNG</label>
+<input type="file" class="sr" id="png" accept="image/png,.png">
+<span id="arquivo">PNG RGB, 20 × 20 pixels, 8 bits por canal, sem transparência ou animação. Até 1 MB.</span>
+</div>
+<p id="aviso" role="alert" hidden></p>
+<noscript>Ative o JavaScript para executar a rede neural no navegador.</noscript>
+<section class="painel" id="painel" hidden aria-label="Classificação do recorte">
+<figure><canvas id="zoom" width="20" height="20" role="img" aria-label="Ampliação do recorte de satélite"></canvas>
+<figcaption class="legenda"><canvas id="original" width="20" height="20" aria-hidden="true"></canvas> Original 20 × 20 px <span></span> Ampliação</figcaption></figure>
+<div class="resultado" aria-live="polite">
+<div class="label">CNN D &nbsp; / &nbsp; 3 blocos &nbsp; / &nbsp; Taxa 0,001</div>
+<h2 id="classe"></h2>
+<div class="linha">Conservada<b id="s0"></b></div><div class="barra"><div id="b0"></div></div>
+<div class="linha">Desmatada<b id="s1"></b></div><div class="barra"><div id="b1"></div></div>
+<p class="nota">O maior escore define a classe. Os escores não medem a probabilidade calibrada de acerto.</p>
+<div id="status"></div>
+</div>
+</section>
+<p id="contexto">O teste usou a última imagem de cada ponto do RSDD em 2017. A análise se limita ao recorte inteiro. Não prevê desmatamento futuro, não mede hectares nem determina legalidade.</p>
+</main>
+<footer><span>UFMT &nbsp; / &nbsp; PPGCOMP &nbsp; / &nbsp; Computação Aplicada</span><span>Inferência local no navegador</span></footer>
+</div>
+<dialog id="info" aria-labelledby="info-titulo"><div class="title-row"><h2 id="info-titulo">Sobre o projeto</h2>
+<button id="fechar" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<p>Esta demonstração acadêmica compara a classificação da CNN com a referência do RSDD para a última imagem de cada ponto. A rede usa apenas os pixels RGB. O identificador e a data servem para localizar a amostra.</p>
+<p><strong>Modelo.</strong> CNN D de três blocos, com 23.714 parâmetros, treinada no PyTorch. A época 29 teve o maior F1 macro de validação. Esta versão executa os mesmos pesos no navegador.</p>
+<p><strong>Teste.</strong> A rede acertou 209 de 238 recortes (87,82%), com F1 macro de 0,8781. Foram 15 falsos positivos e 14 falsos negativos. Pontos a até 1 km ficaram juntos. Ainda assim, 229 recortes de teste vieram de cenas que também aparecem no treino.</p>
+<p>Os quatro primeiros casos mostram dois acertos e dois erros. Em cada categoria, escolhemos o menor número de ponto após a avaliação. Todos os demais exemplos também estão disponíveis.</p>
+<p>As imagens escolhidas no dispositivo são processadas localmente. O site não as envia para um servidor.</p>
+<p>Modelo e demonstração de Gabriel Almeida (UFMT). Esta cópia inclui pesos da CNN D e pixels, identificadores, datas e rótulos de 238 exemplos do RSDD. Confira as condições de uso dos dados antes de redistribuí-la.</p>
+<p lang="en">Contains modified Copernicus Sentinel data 2017</p>
+<p><strong>Fontes</strong> &nbsp; <a href="https://doi.org/10.5753/wcama.2023.230675" target="_blank" rel="noopener noreferrer">Ventura et al. (2023)</a> &nbsp; <a href="https://github.com/demusis/srdesmatamentos/releases/tag/1.0" target="_blank" rel="noopener noreferrer">Dados do RSDD 1.0</a></p></dialog>
+<script type="application/json" id="pesos">__MODELO__</script>
+<script type="application/json" id="amostras">__CASOS__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const binario=b64=>Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+const amostras=JSON.parse($('amostras').textContent);
+const pesos={};
+for(const [k,v] of Object.entries(JSON.parse($('pesos').textContent))){
+  const dados=new DataView(binario(v).buffer);
+  pesos[k]=Float32Array.from({length:dados.byteLength/4},(_,j)=>dados.getFloat32(j*4,true));
+}
+// Convolução 3 x 3 na ordem OIHW do PyTorch, padding 1, ReLU e máximo 2 x 2.
+function bloco(entrada,n,cin,cout,k){
+  const f=pesos[k+'.weight'],b=pesos[k+'.bias'],lado=n+2,m=n>>1;
+  const pad=new Float32Array(cin*lado*lado),saida=new Float32Array(cout*m*m);
+  for(let c=0;c<cin;c++) for(let y=0;y<n;y++){
+    const i=(c*n+y)*n;
+    pad.set(entrada.subarray(i,i+n),(c*lado+y+1)*lado+1);
+  }
+  for(let o=0;o<cout;o++)for(let y=0;y<2*m;y++)for(let x=0;x<2*m;x++){
+    let soma=b[o],j=o*cin*9,pos=y*lado+x;
+    for(let c=0;c<cin;c++,pos+=lado*lado,j+=9){
+      let p=pos;
+      soma+=pad[p]*f[j]+pad[p+1]*f[j+1]+pad[p+2]*f[j+2];p+=lado;
+      soma+=pad[p]*f[j+3]+pad[p+1]*f[j+4]+pad[p+2]*f[j+5];p+=lado;
+      soma+=pad[p]*f[j+6]+pad[p+1]*f[j+7]+pad[p+2]*f[j+8];
+    }
+    const i=(o*m+(y>>1))*m+(x>>1);
+    if(soma>saida[i])saida[i]=soma;
+  }
+  return saida;
+}
+function prever(rgb){
+  if(rgb.length!==1200)throw Error('Quantidade de pixels inválida.');
+  let a=new Float32Array(1200);
+  for(let c=0;c<3;c++)for(let j=0;j<400;j++)a[c*400+j]=rgb[3*j+c]/255;
+  a=bloco(a,20,3,16,0);a=bloco(a,10,16,32,3);a=bloco(a,5,32,64,6);
+  // Média global, camada linear e softmax de dois logits. Dropout desativado.
+  const logits=Array.from(pesos['12.bias']);
+  for(let c=0;c<64;c++){
+    const i=c*4,media=(a[i]+a[i+1]+a[i+2]+a[i+3])/4;
+    for(let j=0;j<2;j++)logits[j]+=media*pesos['12.weight'][j*64+c];
+  }
+  const p=1/(1+Math.exp(logits[0]-logits[1]));
+  if(!Number.isFinite(p))throw Error('Falha na leitura dos pesos.');
+  return [1-p,p];
+}
+const nomes=['Conservada','Desmatada'];
+let ultimo=null,token=0;
+function referencia(){
+  if(!ultimo)return;
+  const e=$('status');
+  e.className='';
+  if(ultimo.ref==null){e.textContent='Este arquivo não tem rótulo de referência.';return;}
+  if(!$('revelar').checked){e.textContent='Revele a referência para conferir a classificação.';return;}
+  const ok=ultimo.ref===ultimo.classe;
+  e.className=ok?'acerto':'erro';
+  const b=document.createElement('strong');b.textContent=ok?'Acerto':'Erro';
+  e.replaceChildren(b,' · Referência do RSDD — '+nomes[ultimo.ref]);
+}
+function mostrar(rgb,ref){
+  const s=prever(rgb),classe=Number(s[1]>s[0]);
+  const rgba=new ImageData(20,20);
+  for(let j=0;j<400;j++){
+    rgba.data.set(rgb.subarray(3*j,3*j+3),4*j);rgba.data[4*j+3]=255;
+  }
+  for(const id of ['zoom','original'])$(id).getContext('2d').putImageData(rgba,0,0);
+  ultimo={ref,classe};
+  $('classe').textContent=nomes[classe];
+  $('classe').style.color=classe?'var(--terra)':'var(--green)';
+  for(let j=0;j<2;j++){
+    $('s'+j).textContent=s[j].toFixed(4).replace('.',',');
+    $('b'+j).style.width=100*s[j]+'%';
+  }
+  referencia();$('painel').hidden=false;$('aviso').hidden=true;
+}
+function falha(msg){ultimo=null;$('painel').hidden=true;$('aviso').hidden=false;$('aviso').textContent=msg;}
+function abrir(i){
+  i=Math.max(0,Math.min(i,amostras.length-1));
+  $('caso').selectedIndex=i;
+  $('anterior').disabled=i===0;$('seguinte').disabled=i===amostras.length-1;
+  const [,,ref,pix]=amostras[i];
+  try{mostrar(binario(pix),ref)}catch(e){falha(e.message)}
+}
+const textoTeste=$('contexto').textContent, formato=$('arquivo').textContent;
+function origem(teste){
+  token++;ultimo=null;
+  $('teste').setAttribute('aria-pressed',String(teste));$('enviar').setAttribute('aria-pressed',String(!teste));
+  $('navegacao').hidden=$('alternar').hidden=!teste;
+  $('envio').hidden=teste;$('aviso').hidden=true;$('painel').hidden=true;
+  $('arquivo').textContent=formato;$('png').value='';
+  $('contexto').textContent=teste?textoTeste:'A imagem é analisada neste dispositivo. A aplicação não verifica sua origem nem a data da captura. Fotos comuns e cenas inteiras estão fora da avaliação.';
+  if(teste)abrir($('caso').selectedIndex);
+}
+// Verifica a estrutura antes de pedir ao navegador que decodifique os pixels RGB.
+async function lerPNG(file){
+  if(file.size>1048576)throw Error('Este arquivo supera o limite de 1 MB.');
+  const a=new Uint8Array(await file.arrayBuffer()),v=new DataView(a.buffer);
+  const invalido='PNG inválido ou corrompido.';
+  if(a.length<45||v.getUint32(0)!==0x89504e47||v.getUint32(4)!==0x0d0a1a0a)throw Error(invalido);
+  let fim=false,temDados=false;
+  for(let pos=8;pos+12<=a.length;){
+    const len=v.getUint32(pos),end=pos+8+len;
+    if(end+4>a.length)throw Error(invalido);
+    const tag=String.fromCharCode(...a.slice(pos+4,pos+8));
+    if(pos===8){
+      if(tag!=='IHDR'||len!==13)throw Error(invalido);
+      if(v.getUint32(16)!==20||v.getUint32(20)!==20||a[24]!==8||a[25]!==2)
+        throw Error('Use um PNG RGB de 20 × 20 pixels e 8 bits por canal, sem transparência.');
+    }else if(tag==='IHDR')throw Error(invalido);
+    if(['tRNS','acTL','fcTL','fdAT'].includes(tag))throw Error('Use um PNG sem transparência nem animação.');
+    let crc=0xffffffff;
+    for(let j=pos+4;j<end;j++){
+      crc^=a[j];for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+    }
+    if(((crc^0xffffffff)>>>0)!==v.getUint32(end))throw Error(invalido);
+    if(tag==='IDAT')temDados=true;
+    pos=end+4;
+    if(tag==='IEND'){fim=len===0&&pos===a.length;break;}
+  }
+  if(!fim||!temDados)throw Error(invalido);
+  let bitmap;
+  try{bitmap=await createImageBitmap(new Blob([a],{type:'image/png'}),{colorSpaceConversion:'none',imageOrientation:'none'});}
+  catch{throw Error(invalido);}
+  const tela=document.createElement('canvas');tela.width=tela.height=20;
+  const ctx=tela.getContext('2d');ctx.drawImage(bitmap,0,0);bitmap.close();
+  const rgba=ctx.getImageData(0,0,20,20).data;
+  return Uint8Array.from({length:1200},(_,j)=>rgba[4*Math.floor(j/3)+j%3]);
+}
+$('png').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  const t=++token;$('painel').hidden=true;$('aviso').hidden=true;
+  $('arquivo').textContent=f.name;
+  try{const rgb=await lerPNG(f);if(t===token)mostrar(rgb,null);}
+  catch(e){if(t===token)falha(e.message);}
+  if(t===token)$('png').value='';
+};
+for(const [i,[id,data]] of amostras.entries()){
+  const descricao='Caso '+String(i+1).padStart(2,'0')+'  ·  Ponto '+id+'  ·  '+data.split('-').reverse().join('/');
+  $('caso').add(new Option(descricao,i));
+}
+$('caso').onchange=()=>abrir($('caso').selectedIndex);
+$('anterior').onclick=()=>abrir($('caso').selectedIndex-1);
+$('seguinte').onclick=()=>abrir($('caso').selectedIndex+1);
+$('revelar').onchange=referencia;
+$('teste').onclick=()=>origem(true);
+$('enviar').onclick=()=>origem(false);
+$('sobre').onclick=()=>$('info').showModal();
+$('fechar').onclick=()=>$('info').close();
+$('info').onclick=e=>{const d=$('info'),b=d.getBoundingClientRect();if(e.target===d&&(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom))d.close();};
+abrir(0);
+</script>
+</body>
+</html>

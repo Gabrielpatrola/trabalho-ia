@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.pdf binary
+*.pptx binary
+*.joblib binary
+*.pt binary
+*.png binary
+# Preserve os arquivos da SBC byte a byte, inclusive espaços e codificação.
+artigo/sbc-template.sty -text -diff
+artigo/sbc.bst -text -diff

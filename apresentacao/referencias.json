@@ -1,0 +1,32 @@
+{
+  "breiman": [
+    "Breiman, L. (2001). Random Forests. ",
+    "Machine Learning, 45",
+    "(1), 5–32.",
+    "https://doi.org/10.1023/A:1010933404324"
+  ],
+  "wvc": [
+    "Panacho Ferreira, B., Henrique Campos Moreira, P., Silva, L. H. F. P., & Mari, J. F. (2025). Evaluating Deep Learning Models for Effective Weed Classification in Agricultural Images. ",
+    "Revista de Informática Teórica e Aplicada, 32",
+    "(1), 265–272.",
+    "https://doi.org/10.22456/2175-2745.143490"
+  ],
+  "codigo": [
+    "roguarienti. (2020). ",
+    "filters.py, função updatePointImgClass",
+    " [Código-fonte]. GitHub.",
+    "https://github.com/demusis/srdesmatamentos/blob/1.0/filters.py"
+  ],
+  "dados": [
+    "roguarienti. (2021). ",
+    "RSDD",
+    " (versão 1.0) [Conjunto de dados]. GitHub.",
+    "https://github.com/demusis/srdesmatamentos/releases/tag/1.0"
+  ],
+  "rsdd": [
+    "Ventura, R. M. G., de Musis, C. R., Ventura, T. M., & Corbelino II, A. M. V. (2023). RSDD: um Conjunto de Dados para Modelagem de Desmatamentos. In ",
+    "Anais do XIV Workshop de Computação Aplicada à Gestão do Meio Ambiente e Recursos Naturais",
+    " (pp. 159–162). Sociedade Brasileira de Computação.",
+    "https://doi.org/10.5753/wcama.2023.230675"
+  ]
+}

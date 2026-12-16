@@ -1,0 +1,23 @@
+{
+  "semente": 42,
+  "classes": ["Conservada", "Desmatada"],
+  "classe_positiva": 1,
+  "classe_ponto_para_rotulo": {"0": 0, "2": 1},
+  "preprocessamento": {
+    "modo": "RGB", "largura": 20, "altura": 20, "escala": 255, "aumento": false
+  },
+  "cnn": {
+    "kernel": 3, "padding": 1, "pool": 2, "dropout": 0.2,
+    "otimizador": "Adam", "perda": "CrossEntropyLoss", "lote": 64,
+    "epocas": 30, "paciencia": 5
+  },
+  "experimentos": {
+    "A": {"nome": "Random Forest RGB", "arvores": 200, "min_samples_leaf": 2, "bins": 16, "jobs": 4},
+    "B": {"nome": "CNN de 2 blocos · LR 0,001", "canais": [16, 32], "lr": 0.001},
+    "C": {"nome": "CNN de 2 blocos · LR 0,0003", "canais": [16, 32], "lr": 0.0003},
+    "D": {"nome": "CNN de 3 blocos · LR 0,001", "canais": [16, 32, 64], "lr": 0.001}
+  },
+  "checkpoint": "Maior F1 macro de validação, menor perda de validação e depois época mais antiga.",
+  "selecao": "Maior F1 macro de validação. Empate entre configurações favorece a primeira letra.",
+  "decisao": "argmax na ordem 0, 1"
+}

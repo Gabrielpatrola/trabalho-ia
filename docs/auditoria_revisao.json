@@ -1,0 +1,36 @@
+{
+  "sha256_zip": "1b4492cfe5a68ca171517c7544911326870a99159f7fafad5071fa1b75e4d7e3",
+  "sha256_manifesto": "eb4756e85d021516ddd41a6a4807e0a119e9dbe7cd151793da1a2a58d33e3e49",
+  "arquivos_iguais_ao_zip": 6403,
+  "imagens": 6400,
+  "imagens_finais": 1600,
+  "datas_finais": 20,
+  "escolhas_incorretas_por_ordem_alfabetica": 1228,
+  "faixa_point_id": {
+    "0": {
+      "min": 12603,
+      "max": 25177
+    },
+    "1": {
+      "min": 14,
+      "max": 12588
+    }
+  },
+  "grupos": 1149,
+  "menor_distancia_km": {
+    "treino-validacao": 1.016671801836123,
+    "treino-teste": 1.0363867191838043,
+    "validacao-teste": 1.0637688870441433
+  },
+  "maior_distancia_interna_km": 2.9339831523773774,
+  "campo_cena": "ImageId (Earth Explorer)",
+  "ids_cena_totais": 203,
+  "ids_cena_treino": 190,
+  "ids_cena_teste": 90,
+  "ids_cena_teste_e_treino": 83,
+  "recortes_teste_com_id_cena_no_treino": 229,
+  "recortes_teste": 238,
+  "sha256_selecao": "d0023bbd2938144691d01de13a45006d8e04e63d681744e1fa5f5b05c22fde36",
+  "principal": "D",
+  "sha256_previsoes_teste": "bf39a0866f2e2bc814dfa51f5eb6d9145a197f3e29c2cfa1cc1f0b7b8ea3ed09"
+}

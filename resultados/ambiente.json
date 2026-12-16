@@ -1,0 +1,13 @@
+{
+  "sistema": "macOS-27.2.1-arm64-arm-64bit",
+  "cpu": "Apple M3 Pro",
+  "cpus_logicas": 11,
+  "ram_bytes": 19327352832,
+  "python": "3.12.16",
+  "gpu": "Apple MPS disponível no host. CUDA ausente.",
+  "treino_cnn": "mps",
+  "rf": "cpu",
+  "validacao_teste_app": "cpu",
+  "threads_torch_treino": 4,
+  "sha256_requirements": "020771474d7463da59ff9ac776a3a289552214418037bd289550d120ebaa85ea"
+}

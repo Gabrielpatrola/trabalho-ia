@@ -1,0 +1,53 @@
+# Ambientes e dependências instaladas
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Caches, logs e temporários
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.cache/
+.coverage
+htmlcov/
+*.log
+tmp/
+reproducoes/
+
+# Configuração privada e arquivos do sistema
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+*.p12
+*.pfx
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+~$*
+
+# Entradas recuperáveis, exportação offline com pixels do teste e pacotes de entrega
+dados/brutos/
+/pages/index.html
+/output/fontes/*.zip
+/*.zip
+
+# Intermediários de compilação e figuras da edição anterior
+/artigo/*.aux
+/artigo/*.bbl
+/artigo/*.blg
+/artigo/*.out
+/artigo/*.toc
+/artigo/*.fls
+/artigo/*.fdb_latexmk
+/artigo/*.synctex.gz
+/artigo/*.xdv
+/artigo/main.pdf
+/artigo/figuras/aplicacao.png
+/artigo/figuras/matrizes.png

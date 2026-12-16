@@ -1,0 +1,30 @@
+{
+  "criterio": "Maior F1 macro de validação. Empate entre configurações favorece a primeira letra.",
+  "checkpoint": "Maior F1 macro de validação, menor perda de validação e depois época mais antiga.",
+  "f1_macro_validacao": {
+    "A": 0.8431725543478261,
+    "B": 0.8761888586956521,
+    "C": 0.8431725543478261,
+    "D": 0.897119341563786
+  },
+  "dois_blocos": "B",
+  "principal": "D",
+  "teste": [
+    "A",
+    "B",
+    "D"
+  ],
+  "classes": [
+    "Conservada",
+    "Desmatada"
+  ],
+  "decisao": "argmax na ordem 0, 1",
+  "sha256_manifesto": "eb4756e85d021516ddd41a6a4807e0a119e9dbe7cd151793da1a2a58d33e3e49",
+  "sha256_config": "7b28b54bc5f270abf1d599dd5cbf2b440a34cb8ab34157b47948a6a30c5e7366",
+  "checkpoints": {
+    "A": "df6d1226140a221bb457666c5acdc31493b9d938de6db05656dd72e33fea3f87",
+    "B": "287e99e3b027e59018bfb0ff9ace3578c6d25fc2f98590ae707fe4b4e9ef6980",
+    "C": "482bf9ca42c6da5fc5201baa57984227ba0cf9854360fba75c9753789cbd8091",
+    "D": "0b40fd6df3308714ea5c90127607dfa5ae06659460a9f890a8ef74db826f5ca8"
+  }
+}

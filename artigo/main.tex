@@ -1,0 +1,218 @@
+\documentclass[12pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{sbc-template}
+\usepackage{graphicx,url,booktabs}
+\usepackage[brazil]{babel}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\sloppy
+\newcommand{\titulo}{CNNs compactas e Random Forest na classificação de recortes de áreas conservadas e desmatadas do RSDD}
+\hypersetup{
+  pdftitle={\titulo},
+  pdfauthor={Gabriel Augusto Queiroz de Almeida, Thiago Meirelles Ventura, Josiel Maimone de Figueiredo},
+  pdfsubject={Classificação binária de recortes RGB do Sentinel-2 em Mato Grosso}
+}
+\title{\titulo}
+\author{Gabriel Augusto Queiroz de Almeida\inst{1}\\
+Thiago Meirelles Ventura\inst{1}, Josiel Maimone de Figueiredo\inst{1}}
+\address{Universidade Federal de Mato Grosso (UFMT)\\
+Cuiabá, Mato Grosso -- Brasil}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compared compact convolutional neural networks (CNNs) with a Random Forest based on color statistics for binary classification of conserved and deforested sites. We used the latest $20 \times 20$ RGB patch from each of 1,600 RSDD sites in Mato Grosso, Brazil. We kept nearby sites together and compared three CNNs on the validation set. The two- and three-block CNNs correctly classified 198 and 209 of 238 test patches, respectively, versus 187 for the forest. The three-block CNN had the highest macro F1 (0.8781). Since 229 test patches came from source images also used for training, performance on unseen source images remains an open question.
+\end{abstract}
+
+\begin{resumo}
+Comparamos redes neurais convolucionais (CNNs) compactas e um Random Forest com estatísticas de cor na classificação de áreas conservadas e desmatadas. Usamos o último recorte RGB de $20 \times 20$ pixels de cada um dos 1.600 pontos do RSDD em Mato Grosso. Mantivemos pontos próximos na mesma partição e comparamos três CNNs na validação. Dos 238 recortes de teste, as redes de dois e três blocos acertaram 198 e 209, respectivamente, ante 187 da floresta. A rede de três blocos obteve o maior F1 macro (0,8781). Como 229 recortes de teste vieram de imagens de origem também usadas no treino, o desempenho em origens inéditas permanece em aberto.
+\end{resumo}
+
+\section{Introdução}
+
+Uma faixa contínua de vegetação e várias manchas dispersas podem conter os mesmos tons de verde nas mesmas proporções. Um histograma de cor perde essa distinção ao contar pixels por intensidade. Uma rede neural convolucional (CNN) combina pixels vizinhos, mas dispõe de pouco contexto em recortes de apenas $20 \times 20$ pixels.
+
+Ao classificar recortes de áreas conservadas e desmatadas, as CNNs compactas acertam mais que um Random Forest baseado em estatísticas de cor? Estudamos essa questão no \emph{Remote Sensing Deforestation Dataset} (RSDD) \cite{rsdd}, com uma classe por ponto na última data disponível.
+
+Neste estudo aplicado, selecionamos um recorte por ponto e comparamos os métodos na mesma divisão geográfica. Analisamos os erros de cada configuração e verificamos quantas imagens de origem forneceram recortes tanto ao treino quanto ao teste. A tarefa é classificar o recorte inteiro. Ela não envolve delimitar desmates, medir áreas ou avaliar a legalidade de intervenções.
+
+\clearpage
+\section{Materiais e métodos}
+\subsection{Referência do RSDD e seleção dos recortes}
+
+Os autores do RSDD \cite{rsdd} usaram registros de novos desmatamentos de 2017 em Mato Grosso, identificados por comparação com 2016 e validados por analistas da Secretaria de Estado de Meio Ambiente. A equipe acrescentou pontos conservados e produziu os recortes a partir de imagens Sentinel-2, normalizando os canais RGB. O artigo documenta a validação dos registros de desmatamento, sem indicar vistoria individual de cada PNG. Aqui medimos a concordância com a referência do RSDD.
+
+Por inspeção visual, os autores definiram limiares regionais do índice de vegetação por diferença normalizada (NDVI). Na preparação original, o código de cada \emph{imagem} depende do NDVI \cite{codigo}. Acima do limiar superior, 0 indica conservação. Abaixo do inferior, 1 indica desmatamento. O código 2 identifica a faixa intermediária. Já a classe do \emph{ponto} combina os estados inicial e final. Nos dados distribuídos, 0 indica conservação em ambos os extremos e 2 indica passagem de conservada a desmatada.
+
+A versão 1.0 \cite{dados} contém 6.400 PNGs RGB de $20 \times 20$ pixels, quatro datas por ponto. O campo \texttt{Class} de \texttt{points.csv} fornece a classe do ponto. Nem \texttt{imgs.csv} nem \texttt{bands.csv} trazem rótulos por data. Atribuir a classe final às quatro imagens de um ponto de código 2 marcaria a primeira como desmatada quando a referência indica conservação.
+
+Para cada \texttt{PointId}, formamos a data com ano, mês e dia de \texttt{imgs.csv} e selecionamos o PNG da data máxima (Figura~\ref{fig:serie}). Como o nome traz o dia antes do mês, escolher o último nome em ordem alfabética trocaria o recorte em 1.228 pontos.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.94\linewidth]{figuras/serie.png}
+\caption{Série do ponto 14. Apenas o recorte de 04/09/2017 entrou no treino, com a classe Desmatada. As demais datas ilustram a seleção.}
+\label{fig:serie}
+\end{figure}
+
+Os 6.400 arquivos eram legíveis e não havia duplicatas exatas de pixels. O único recorte inteiramente preto era de uma data intermediária. Obtivemos 1.600 recortes, de 2 de agosto a 30 de setembro de 2017, com 800 por classe. Para a última data, mapeamos os códigos de ponto 0 e 2 para Conservada (0) e Desmatada (1), respectivamente. O rótulo descreve o estado do ponto central e pode diferir da cobertura em parte do entorno.
+
+\clearpage
+\subsection{Separação geográfica e identificação das imagens de origem}
+
+A dependência espacial entre treino e teste pode inflar a acurácia estimada em imagens de satélite \cite{karasiak}. Agrupamos os pontos por componentes conexos, ligando vizinhos a até 1~km. Uma cadeia de ligações pode reunir pontos separados por mais de 1~km. A maior distância entre dois pontos de um mesmo componente foi de 2,934~km.
+
+Com os pontos em ordem crescente de ID, usamos DBSCAN (raio de 1~km, mínimo de um ponto) e distância de haversine, com coordenadas em radianos e raio terrestre de 6.371,0088~km. O maior dos 1.149 componentes tem 13 pontos (Figura~\ref{fig:espaco}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.93\linewidth]{figuras/espaco.png}
+\caption{Pontos por partição (a) e detalhe do grupo circulado (b). As linhas mostram parte das ligações de até 1~km. Os eixos locais partem do centro do grupo.}
+\label{fig:espaco}
+\end{figure}
+
+Geramos 10.000 divisões com o PCG64 do NumPy e semente 42. Sorteamos componentes inteiros para treino (70\%), validação (15\%) ou teste (15\%). Entre as divisões com ambas as classes em cada partição, escolhemos a primeira que minimizou a soma dos desvios quadráticos das seis contagens em relação às metas de 560, 120 e 120 por classe (Tabela~\ref{tab:partes}). A menor distância entre partições foi de 1,017~km.
+
+\begin{table}[!ht]
+\centering
+\caption{Componentes e recortes por classe em cada partição.}
+\label{tab:partes}
+\begin{tabular}{lrrrr}
+\toprule
+Partição & Componentes & Conservada & Desmatada & Total \\
+\midrule
+\input{particoes.tex}
+\end{tabular}
+\end{table}
+
+Cruzamos o manifesto com \texttt{imgs.csv} por ponto e data. Consideramos da mesma \emph{imagem de origem} os recortes com igual \texttt{ImageId (Earth Explorer)}. Esse identificador não participou do sorteio.
+
+\clearpage
+\subsection{Modelos e treinamento}
+
+Os modelos receberam apenas os pixels RGB ou suas estatísticas. Os identificadores dos pontos, cujas faixas separam as duas classes, ficaram fora dos atributos, assim como coordenadas, datas, NDVI e bandas adicionais.
+
+O Random Forest (A) combina árvores de decisão \cite{breiman}. Para cada canal RGB, calculamos as frequências relativas em 16 intervalos iguais de intensidade entre 0 e 255, a média e o desvio padrão populacional. Dividimos as duas últimas medidas por 255. No scikit-learn 1.10.0, ajustamos 200 árvores com esses 54 atributos, amostragem com reposição, critério de Gini e mínimo de duas amostras por folha. A previsão usa a maior proporção média de classe nas folhas alcançadas.
+
+As CNNs recebem os pixels RGB divididos por 255. Cada bloco aplica convolução $3 \times 3$ com preenchimento de um pixel, ReLU e \emph{max pooling} $2 \times 2$ com passo 2. B e C têm dois blocos, com 16 e 32 canais. D acrescenta um terceiro com 64 canais. As dimensões espaciais passam de $20 \times 20$ para $10 \times 10$, depois $5 \times 5$ e, em D, $2 \times 2$. A média de cada mapa alimenta uma camada linear de duas saídas, com \emph{dropout} de 20\% antes da camada apenas no treino. A Figura~\ref{fig:filtros} ilustra as duas representações.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.9\linewidth]{figuras/representacoes.png}
+\caption{Último recorte do ponto 14 (a), frequências por canal em A (b) e ativações dos quatro primeiros filtros de D após a primeira ReLU (c). Tons mais claros indicam maior ativação, sem medir a importância na decisão.}
+\label{fig:filtros}
+\end{figure}
+
+Fixamos a semente 42 em cada ajuste. As CNNs partiram da inicialização aleatória padrão do PyTorch 2.15.0, sem pesos pré-treinados nem aumento de dados. A cada época, embaralhamos os 1.119 recortes de treino e usamos lotes de até 64. O Adam minimizou a entropia cruzada com taxa fixa de 0,001 em B e D e 0,0003 em C. A classe de maior escore \emph{softmax} define a previsão.
+
+\clearpage
+\subsection{Métricas e seleção por validação}
+
+A acurácia é a fração de acertos. O F1 de uma classe é a média harmônica entre precisão e sensibilidade (\emph{recall}). O F1 macro é a média dos dois F1. A cada época, avaliamos as CNNs sem \emph{dropout} na validação. Retivemos os pesos de maior F1 macro, com desempate pela menor perda de validação e depois pela época mais antiga.
+
+O maior F1 macro de validação definiu a CNN da demonstração entre B, C e D. Para o teste, usamos A, D e a rede de dois blocos com maior F1 macro de validação.
+
+\section{Resultados e discussão}
+\subsection{Configurações e épocas selecionadas}
+
+Com dois blocos, a taxa de 0,001 (B) superou 0,0003 (C) nesta execução (Tabela~\ref{tab:val}). C ficou fora do teste. D obteve o maior F1 macro de validação. B e D diferem em profundidade e número de parâmetros, o que impede isolar o efeito do terceiro bloco.
+
+\begin{table}[!ht]
+\centering
+\caption{Resultados na validação e época escolhida para cada CNN.}
+\label{tab:val}
+\begin{tabular}{lrrrrr}
+\toprule
+Modelo & Taxa & Parâmetros & Época & Acurácia & F1 macro \\
+\midrule
+\input{validacao.tex}
+\end{tabular}
+\end{table}
+
+As três CNNs completaram 30 épocas (Figura~\ref{fig:f1}). Apenas B atingiu o critério de parada antecipada (cinco épocas sem melhora), na última época. Em D, a queda de 0,8971 para 0,8543 no F1 macro entre as épocas 29 e 30 não demonstra, por si só, sobreajuste.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.91\linewidth]{figuras/curvas.png}
+\caption{F1 macro de validação com as épocas selecionadas em destaque (a) e entropia cruzada de D no treino e na validação (b).}
+\label{fig:f1}
+\end{figure}
+
+\clearpage
+\subsection{Comparação nos 238 recortes de teste}
+
+Em relação ao Random Forest, B obteve 11 acertos adicionais e D, 22 (Tabela~\ref{tab:teste}). A diferença entre D e A equivale a 9,24 pontos percentuais de acurácia (22/238). Como mudam a representação e o classificador, não se pode atribuir o ganho apenas à disposição dos pixels.
+
+\begin{table}[!ht]
+\centering
+\caption{Previsões por classe de referência. As colunas 0 e 1 indicam as previsões Conservada e Desmatada. Precisão e recall referem-se à classe 1.}
+\label{tab:teste}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccccrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Conservada} & \multicolumn{2}{c}{Desmatada} & \multicolumn{5}{c}{Desempenho} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-10}
+Modelo & 0 & 1 & 0 & 1 & Acertos & Acurácia & Precisão & Recall & F1 macro \\
+\midrule
+\input{teste.tex}
+\end{tabular}
+\end{table}
+
+D acertou 104 recortes conservados e 105 desmatados, com dez falsos positivos e doze falsos negativos a menos que A. Os 105 acertos na classe Desmatada correspondem a 87,50\% das 120 previsões dessa classe (precisão) e a 88,24\% dos 119 pontos desmatados segundo a referência (\emph{recall}).
+
+Ao parear as previsões por recorte, verificamos que D acertou 30 casos que A errou e errou oito que A acertou. Houve 179 acertos e 21 erros em comum. D acertou 12 casos que B errou, e o inverso ocorreu uma vez. Assim, 28 dos 29 erros de D também ocorreram em B.
+
+\subsection{Inspeção dos erros}
+
+\begin{figure}[!ht]
+\centering
+\begin{tabular}{cccc}
+\input{casos.tex}
+\end{tabular}
+\caption{Acertos e erros de D no ponto de menor identificador de cada categoria. Entre parênteses, o escore de Desmatada.}
+\label{fig:casos}
+\end{figure}
+
+Na Figura~\ref{fig:casos}, uma diagonal separa regiões claras e escuras no ponto 13958 e há uma faixa verde central no ponto 2951. Essas observações não explicam a causa dos erros. Embora a referência indique Conservada, o ponto 13958 recebeu escore de 0,8057 para Desmatada. Os escores não foram calibrados como probabilidades de acerto. A demonstração permite inspecionar os casos em \url{https://gabrielpatrola.github.io/trabalho-ia/}.
+
+\clearpage
+\subsection{Alcance da avaliação}
+
+Os pontos de teste pertencem a componentes de proximidade distintos dos usados no treino. Essa separação geográfica não se estende às imagens de origem. Das 90 imagens de origem do teste, 83 também forneceram recortes ao treino. Delas vieram 229 dos 238 recortes de teste (96,22\%).
+
+A imagem de origem 2190061, por exemplo, forneceu cinco recortes ao treino e dois ao teste. Entre os pares de treino e teste com origem comum, a menor distância foi de 1,05~km, entre os pontos 3654 e 3649 (Figura~\ref{fig:origem}). Essa distância exclui uma ligação direta. Para descartar uma ligação indireta, consultamos o manifesto, que situa os pontos nos componentes 181 e 180, respectivamente.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{figuras/cena.png}
+\caption{Recortes de treino e teste da mesma imagem Sentinel-2 de 24/09/2017. O painel central mostra a posição relativa dos pontos, calculada a partir das coordenadas do RSDD. A escala vale apenas para esse painel.}
+\label{fig:origem}
+\end{figure}
+
+Mesmo em locais diferentes, recortes da mesma imagem podem compartilhar condições de aquisição. A distância entre os pontos, portanto, não garante independência estatística. A sobreposição de origens não demonstra memorização nem permite estimar quanto a acurácia mudaria em imagens inéditas.
+
+Os nove recortes restantes vêm de sete imagens de origem ausentes do treino, uma das quais também aparece na validação. Esse subconjunto é pequeno demais para avaliar a transferência para novas imagens. A amostra balanceada de 2017 tampouco estima a frequência regional de desmatamento. Com uma única divisão e uma semente, não avaliamos a variabilidade entre execuções nem a significância das diferenças.
+
+\section{Trabalhos futuros}
+\subsection{Avaliação em imagens de origem inéditas}
+
+Para investigar se a vantagem das CNNs persiste em novas imagens, propomos ampliar a regra de agrupamento. Dois pontos ficariam juntos se a distância entre eles fosse de até 1~km ou se compartilhassem a imagem de origem. Assim, os dois recortes da Figura~\ref{fig:origem} passariam para a mesma partição.
+
+Como as ligações indiretas podem formar grupos maiores, o primeiro passo seria conferir a distribuição das duas classes por componente. Se houver grupos suficientes, repetiríamos o treino, a seleção por validação e o teste com diferentes divisões e sementes para medir quanto varia a diferença de acurácia entre os métodos.
+
+\subsection{Previsão do risco de desmatamento em áreas ainda conservadas}
+
+Entre áreas que hoje estão conservadas, quais correm maior risco de desmatamento nos próximos meses? No experimento atual, a última imagem já retrata o estado que se deseja classificar. Para antecipar uma mudança, seria preciso acompanhar cada área ao longo do tempo e separar as observações disponíveis na data da previsão dos registros usados para verificar o que aconteceu depois.
+
+Em uma previsão feita em 31 de julho, por exemplo, consideraríamos apenas pontos cuja conservação estivesse confirmada nessa data. O modelo receberia a sequência de imagens disponíveis até então. Registros de agosto e setembro indicariam em quais pontos ocorreu desmatamento nos dois meses seguintes. A classe final do RSDD, por si só, não permite determinar se um ponto ainda estava conservado em 31 de julho.
+
+Uma hipótese a investigar é se as bandas do infravermelho ajudam a antecipar essa mudança. Compararíamos uma série RGB com outra das mesmas áreas e datas que incluísse também as \href{https://sentiwiki.copernicus.eu/web/s2-mission}{bandas do infravermelho próximo e de ondas curtas do Sentinel-2}. Manteríamos a mesma grade espacial, o mesmo classificador e as mesmas partições. Em anos e imagens de origem reservados para teste, compararíamos quantos desmatamentos cada versão anteciparia para um mesmo número de alertas falsos.
+
+\section{Conclusão}
+
+Na divisão avaliada do RSDD, as duas CNNs testadas acertaram mais que o Random Forest baseado em estatísticas de cor. A rede de três blocos teve o melhor resultado observado, com 209 acertos em 238 (87,82\%) e F1 macro de 0,8781. O compartilhamento de origens com o treino impede concluir que a vantagem se mantém em novas imagens.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+\end{document}

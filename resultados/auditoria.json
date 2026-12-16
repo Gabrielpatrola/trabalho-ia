@@ -1,0 +1,156 @@
+{
+  "release": "1.0",
+  "url": "https://github.com/demusis/srdesmatamentos/releases/download/1.0/rsdd20210130_dataset.zip",
+  "bytes": 13252788,
+  "sha256_zip": "1b4492cfe5a68ca171517c7544911326870a99159f7fafad5071fa1b75e4d7e3",
+  "colunas": {
+    "points": [
+      "PointId",
+      "Longitude",
+      "Latitude",
+      "Class"
+    ],
+    "imgs": [
+      "PointId",
+      "Day",
+      "Month",
+      "Year",
+      "Image URL (Earth Explorer)",
+      "ImageId (Earth Explorer)"
+    ],
+    "bands": [
+      "PointId",
+      "Day",
+      "Month",
+      "Year",
+      "Index",
+      "Band1",
+      "Band2",
+      "Band3",
+      "Band4",
+      "Band5",
+      "Band6",
+      "Band7",
+      "Band8",
+      "Band8a",
+      "Band9",
+      "Band10",
+      "Band11",
+      "Band12"
+    ]
+  },
+  "pontos": 1600,
+  "imagens": 6400,
+  "datas_por_ponto": 4,
+  "ausentes": 0,
+  "corrompidas": 0,
+  "formato": "PNG RGB 20 × 20",
+  "imagens_com_vermelho_puro": 0,
+  "borda_uniforme": 1,
+  "constantes": [
+    {
+      "sample_id": "12702-15-08-2017",
+      "rgb": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "constantes_selecionadas": 0,
+  "painel": "24 recortes com semente 42. Sem moldura ou marca sistemática visível. Sem correção.",
+  "duplicatas_pixels_todas": 0,
+  "duplicatas_pixels_finais": 0,
+  "duplicatas_cruzadas": 0,
+  "pares_cruzados_ate_1km": 0,
+  "pontos_e_grupos_cruzados": 0,
+  "classes_originais": {
+    "2": 800,
+    "0": 800
+  },
+  "selecionadas": 1600,
+  "exclusoes": 0,
+  "datas_finais": {
+    "2017-08-02": 2,
+    "2017-08-04": 1,
+    "2017-08-05": 2,
+    "2017-08-08": 7,
+    "2017-08-09": 18,
+    "2017-08-15": 35,
+    "2017-08-21": 4,
+    "2017-08-22": 7,
+    "2017-08-25": 8,
+    "2017-08-29": 28,
+    "2017-09-03": 7,
+    "2017-09-04": 260,
+    "2017-09-10": 5,
+    "2017-09-11": 150,
+    "2017-09-14": 20,
+    "2017-09-17": 326,
+    "2017-09-18": 182,
+    "2017-09-23": 4,
+    "2017-09-24": 435,
+    "2017-09-30": 99
+  },
+  "grupo": "DBSCAN haversine, 1 km, min_samples=1",
+  "raio_terra_km": 6371.0088,
+  "grupos": 1149,
+  "maior_grupo": 13,
+  "semente": 42,
+  "candidatas": 10000,
+  "sorteio": "PCG64 por grupo, p=(0.70,0.15,0.15)",
+  "criterio": "Soma dos desvios quadráticos das seis contagens por classe e partição. Primeiro mínimo.",
+  "custo": 8.0,
+  "particoes": {
+    "treino": {
+      "total": 1119,
+      "conservada": 560,
+      "desmatada": 559,
+      "grupos": 804
+    },
+    "validacao": {
+      "total": 243,
+      "conservada": 121,
+      "desmatada": 122,
+      "grupos": 166
+    },
+    "teste": {
+      "total": 238,
+      "conservada": 119,
+      "desmatada": 119,
+      "grupos": 179
+    }
+  },
+  "minimos_km": {
+    "treino-validacao": 1.016671801836123,
+    "treino-teste": 1.0363867191838043,
+    "validacao-teste": 1.0637688870441433
+  },
+  "sha256_manifesto": "eb4756e85d021516ddd41a6a4807e0a119e9dbe7cd151793da1a2a58d33e3e49",
+  "painel_por_linha": [
+    "08897-17-09-2017",
+    "06131-17-09-2017",
+    "03121-04-09-2017",
+    "02882-24-09-2017",
+    "14706-24-09-2017",
+    "24631-11-09-2017",
+    "19428-04-09-2017",
+    "03929-24-09-2017",
+    "08137-17-09-2017",
+    "10429-11-09-2017",
+    "08773-17-09-2017",
+    "16892-24-09-2017",
+    "15156-22-08-2017",
+    "25052-18-09-2017",
+    "09731-17-09-2017",
+    "00635-18-09-2017",
+    "00399-04-09-2017",
+    "14133-04-09-2017",
+    "06288-17-09-2017",
+    "17167-09-08-2017",
+    "23400-24-09-2017",
+    "08339-17-09-2017",
+    "24898-18-09-2017",
+    "06395-17-09-2017"
+  ]
+}

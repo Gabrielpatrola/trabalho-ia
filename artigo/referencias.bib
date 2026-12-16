@@ -1,0 +1,56 @@
+% sbc.bst imprime note e howpublished, mas não doi nem url.
+% Os dois itens do GitHub identificam a conta que registrou filters.py
+% e publicou a versão 1.0. A autoria científica do RSDD consta em rsdd.
+
+@inproceedings{rsdd,
+  author    = {Ventura, Rosangela Maria Guarienti and de Musis, Carlo Ralph and
+               Ventura, Thiago Meirelles and Corbelino II, Adriano Marcelo Vilarga},
+  title     = {{RSDD: um Conjunto de Dados para Modelagem de Desmatamentos}},
+  booktitle = {Anais do {XIV WCAMA}},
+  year      = {2023},
+  pages     = {159--162},
+  publisher = {Sociedade Brasileira de Computação},
+  address   = {Porto Alegre},
+  doi       = {10.5753/wcama.2023.230675},
+  note      = {\url{https://doi.org/10.5753/wcama.2023.230675}}
+}
+
+@misc{dados,
+  author       = {{roguarienti}},
+  title        = {{Versão 1.0 do RSDD}},
+  year         = {2021},
+  howpublished = {Conjunto de dados, 30 jan. 2021},
+  note         = {\href{https://github.com/demusis/srdesmatamentos/releases/tag/1.0}{GitHub, demusis/srdesmatamentos}}
+}
+
+@misc{codigo,
+  author       = {{roguarienti}},
+  title        = {{filters.py, função updatePointImgClass}},
+  year         = {2020},
+  howpublished = {Linhas 596--683},
+  note         = {\href{https://github.com/demusis/srdesmatamentos/blob/1.0/filters.py}{GitHub, demusis/srdesmatamentos, tag 1.0}}
+}
+
+@article{karasiak,
+  author  = {Karasiak, N. and Dejoux, J.-F. and Monteil, C. and Sheeren, D.},
+  title   = {{Spatial dependence between training and test sets: another pitfall of classification accuracy assessment in remote sensing}},
+  journal = {Machine Learning},
+  volume  = {111},
+  number  = {7},
+  pages   = {2715--2740},
+  year    = {2022},
+  doi     = {10.1007/s10994-021-05972-1},
+  note    = {\url{https://doi.org/10.1007/s10994-021-05972-1}}
+}
+
+@article{breiman,
+  author  = {Breiman, Leo},
+  title   = {{Random Forests}},
+  journal = {Machine Learning},
+  volume  = {45},
+  number  = {1},
+  pages   = {5--32},
+  year    = {2001},
+  doi     = {10.1023/A:1010933404324},
+  note    = {\url{https://doi.org/10.1023/A:1010933404324}}
+}
